@@ -10,3 +10,7 @@ figures/*/*.html
 figures/example_*.html
 !figures/example_simplex.html
 !figures/example_paths.html
+
+# deck movie frames (regenerate with deck/movie.py)
+deck/movie_typed/
+deck/movie_hidden/

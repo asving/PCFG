@@ -1,0 +1,97 @@
+/home/dev/workspace/validate.py:127: RuntimeWarning: invalid value encountered in scalar divide
+  return 1 - ((Yt - my - (Xt - mx) @ W) ** 2).sum() / ((Yt - Yt.mean(0)) ** 2).sum()
+=== 1. LOSS  (runs/mess3_single_single_d128_L1_T128_s0, 768 x 128 held-out positions)
+Prediction: the network's row is near zero in every column. A shortcut would show in its own column.
+
+excess loss over Bayes, mnat/token                      all       no child yet   new, has sibling    new, depth >= 1         at a close  after short child   after long child
+share of positions                                    1.000              0.516              0.149              0.233              0.079              0.068              0.053
+the algorithm (exact)                                   0.0                0.0                0.0                0.0                0.0                0.0                0.0
+state from last 4 own tokens                            0.6                0.3                0.0                0.0                0.6                0.8                0.7
+state from last 2 own tokens                           11.4                7.7                0.0                0.0               11.1               13.9               14.5
+state from last own token                              40.5               30.4                8.8                8.8               40.9               49.5               50.9
+recency counted in positions                            2.5                0.0                0.0                0.0                2.2                7.6               23.0
+depth tag only, no bracket tag                         20.6               36.1              123.7               79.2               19.6                3.1                2.5
+no reset at an open                                    35.5               61.7              139.1              135.4               35.6                5.3                5.6
+no type inference                                       0.0                0.0                0.0                0.0                0.0                0.0                0.0
+keeps type, forgets state at a close                   20.9                0.0                0.0                0.0              215.6               23.7               24.6
+forgets the parent at a close                          20.9                0.0                0.0                0.0              215.6               23.7               24.6
+THE NETWORK                                            15.0                0.9                0.9                0.9              138.6               14.9               26.2
+the network by depth 0..6:   17.0  14.9  13.7  13.5  14.3  12.8  13.5
+
+=== 2. PROBES  (R^2 on held-out sequences; residual after embedding, then after each block)
+Prediction: each quantity becomes readable in the order of the algorithm's steps; the parent's belief never does.
+
+                                            expected    emb   blk1   best untrained
+1 depth                                        early   0.13   0.97      0.17
+2 tag: distance back to own '#'          after depth   0.16   0.48      0.16
+3 index: own tokens read                   after tag   0.12   0.60      0.14
+4 state belief per type (3)                   middle   0.76   0.91      0.77
+5 evidence of the token just read (1)         middle    nan    nan       nan
+6 type log-posterior (1)                        late    nan    nan       nan
+7 belief of the own bracket (3)                 last   0.76   0.91      0.77
+  belief of the PARENT bracket                absent  -0.00   0.16      0.06
+
+=== 3. ATTENTION  (share of each head's attention by what the attended position is)
+Prediction: an even-spread head early (the count); later heads that read only the own bracket,
+also just after a close, when its tokens sit behind the closed child.
+
+all positions at depth >= 1  (64236 positions)
+                   self      own #   own toks own closes   children  ancestors     others        BOS  prev in thread
+even spread        0.02       0.02       0.07       0.01       0.07       0.50       0.29       0.02
+blk1 head 0        0.05       0.10       0.33       0.06       0.12       0.16       0.03       0.15            0.30
+blk1 head 1        0.02       0.02       0.06       0.01       0.07       0.43       0.29       0.11            0.04
+blk1 head 2        0.03       0.04       0.20       0.02       0.15       0.36       0.13       0.07            0.07
+blk1 head 3        0.03       0.09       0.47       0.05       0.03       0.07       0.03       0.23            0.63
+
+just read a close, >= 3 own tokens behind the child  (2882 positions)
+                   self      own #   own toks own closes   children  ancestors     others        BOS  prev in thread
+even spread        0.02       0.02       0.12       0.01       0.23       0.38       0.21       0.02
+blk1 head 0        0.17       0.01       0.12       0.03       0.66       0.01       0.00       0.00            0.06
+blk1 head 1        0.02       0.02       0.11       0.01       0.24       0.36       0.21       0.03            0.02
+blk1 head 2        0.05       0.04       0.22       0.03       0.58       0.06       0.02       0.00            0.05
+blk1 head 3        0.00       0.00       0.00       0.00       0.00       0.00       0.00       0.99            0.00
+
+How do the thread-reading heads count recency? Take a position i whose two most recent own tokens are
+i and i-1, and whose third is j3. Share = attention on j3 / (attention on i-1 + attention on j3).
+Counted in own tokens, a child between j3 and i-1 changes nothing: the share equals the reference.
+Counted in positions, a head whose attention decays with distance would drop the share towards 0.
+
+                 three own tokens in a row    child of span <= 5 between   child of span >= 12 between
+positions                            54048                          1793                          1434
+
+=== 4. PATCHING  (after a close, where is the parent's information read from?)
+Take a close at position q whose bracket has own tokens behind the child. Change the bracket's earlier
+own tokens (set R, all but the last one before the child, which sits at p). That changes what should be
+predicted at q. Then overwrite the residual after one block, at one set of positions, with its value in
+the changed run, and report the fraction of the full change in q's log-probabilities that this produces.
+Prediction: nothing travels through the child or through q until the last block. In the algorithm, p holds
+one thing that depends on R, its own evidence term (step 5), so p should carry a minority share once that
+step is done, and R the rest. The algorithm's own split is printed for comparison.
+
+718 events. The change moves the Bayes law at q by 191 mnat (KL); the network's change in log-probabilities has cosine 0.76 with the Bayes change.
+
+the algorithm, patched after its evidence step:   R 1.00   p 0.00   everything else 0   q 0
+
+the network, patched after              embedding
+R: the changed own tokens                    1.00
+p: last own token before the child           0.00
+everything else before q                     0.00
+q itself                                     0.00
+
+=== 5. TYPES  (one state-belief subspace per type, the same at every depth)
+The algorithm keeps a state belief for every type at once (step 4). Prediction: each type's belief has its
+own subspace; that subspace is the same at every depth; and it is filled whether or not the type is likely.
+Subspaces come from one joint regression of the residual on all types' state beliefs and the type posterior.
+Overlap = mean squared cosine of principal angles (1 = same subspace).
+
+
+=== 6. INVARIANCE  (does anything outside the own bracket leak into the prediction?)
+Exact prediction is unchanged by the tokens of enclosing brackets and by the content of brackets that
+have closed. Change those tokens and measure how far the prediction moves (KL, mnat), where it should
+not move and, for scale, where it should.
+
+                                                         should not move                   should move
+                                               exact   network  positions       exact   network  positions
+enclosing: root tokens changed                   0.0       1.5      64236       792.9     734.7      33230
+enclosing: depth <= 1 tokens changed             0.0       1.2      41558       746.3     692.8      52259
+a closed bracket's content changed               0.0       1.2      64691       605.9     563.2      12224

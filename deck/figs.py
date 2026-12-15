@@ -264,3 +264,83 @@ ax.set_xlabel("layers"), ax.set_ylabel("excess loss at depth $\\geq 5$, mnat/tok
 ax.legend(frameon=False, fontsize=8.5, loc="lower center", bbox_to_anchor=(0.45, 1.0), ncol=2)
 save(fig, "ladder")
 print("wrote", sorted(os.listdir(OUT)))
+
+
+# ---------------------------------------------------------------------------------------------------
+# 9. the simplest process: the exact stack at every position, and which token holds each entry
+#    (deck/data/stack_single.npz, from `python stack.py runs/mess3_single_single_d128_L4_T128_s0 --save ...`)
+# ---------------------------------------------------------------------------------------------------
+if os.path.exists("deck/data/stack_single.npz"):
+    Z = np.load("deck/data/stack_single.npz")
+    text, dep, own_, ex, rd, P = str(Z["text"]), Z["depth"], Z["own"], Z["exact"], Z["read"], Z["p"]
+    a, b = 0, 34
+    PAL = ["#55544f", "#2a78d6", "#eb6834", "#1baf7a", "#9b59b6", "#c49a00"]
+    opens = sorted(set(int(o) for o in own_[a:b]))
+    bcol = {o: PAL[i % len(PAL)] for i, o in enumerate(opens)}
+    held = {}                                                 # p position -> colour of the bracket held there
+    for t in range(a, b):
+        for l in range(1, P.shape[0]):
+            q = int(P[l, t])
+            if q >= 0:
+                held[q] = bcol[int(own_[q])]
+    D = int(dep[a:b].max())
+
+    def stack_row(ax, a, b):
+        s = 0.78
+        for j, t in enumerate(range(a, b)):
+            ax.text(j + 0.5, D + 1.15, text[t], ha="center", va="center", fontsize=11,
+                    fontweight="bold" if text[t] in "#)" else "normal")
+            for l in range(1, P.shape[0]):
+                q = int(P[l, t])
+                if q >= 0:
+                    ax.plot([j, j + 1], [dep[t] - l + 0.45] * 2, color=bcol[int(own_[q])], lw=2.6, alpha=0.55,
+                            solid_capstyle="butt")
+            ox, oy = j + 0.11, dep[t] + 0.08
+            ec, lw = (held[t], 2.2) if t in held else ("#b9b8b0", 0.6)
+            ax.add_patch(Polygon(CORNERS * s + [ox, oy], closed=True, fill=False, ec=ec, lw=lw))
+            r_ = np.clip(rd[t], 0, 1)
+            ax.add_patch(Circle(bary(r_ / max(r_.sum(), 1e-9)) * s + [ox, oy], 0.07, color=bcol[int(own_[t])], zorder=3))
+            ax.add_patch(Circle(bary(ex[t]) * s + [ox, oy], 0.12, fill=False, ec=INK, lw=0.9, zorder=4))
+        for d in range(D + 1):
+            ax.text(-0.2, d + 0.4, f"depth {d}", ha="right", va="center", fontsize=10, color=MUTED)
+        ax.set_xlim(-1.9, 17), ax.set_ylim(-0.1, D + 1.45), ax.set_aspect("equal"), ax.axis("off")
+
+    fig, axs = plt.subplots(2, 1, figsize=(9.5, 2 * (0.75 * (D + 1) + 0.9)))
+    stack_row(axs[0], 0, 17)
+    stack_row(axs[1], 17, 34)
+    fig.subplots_adjust(hspace=0.05)
+    save(fig, "stack_single")
+
+if os.path.exists("deck/data/attn_single.npz"):
+    Ad = np.load("deck/data/attn_single.npz")
+    n = 56
+    txt = str(Ad["text"])[:n]
+    fig, axs = plt.subplots(1, 2, figsize=(10.4, 5.0))
+    for ax, M, tt in [(axs[0], Ad["gather"][:n, :n].astype(float), "algorithm: own bracket's content tokens"),
+                      (axs[1], Ad["head"][:n, :n] ** 0.5, f"network: block {int(Ad['block'])}, head {int(Ad['hd'])}")]:
+        M = np.where(np.tril(np.ones((n, n))) > 0, M, np.nan)
+        ax.imshow(M, cmap="Blues", vmin=0, vmax=1, interpolation="nearest")
+        ax.set_xticks(range(n)), ax.set_yticks(range(n))
+        ax.set_xticklabels(list(txt), fontsize=5.5, fontfamily="monospace")
+        ax.set_yticklabels(list(txt), fontsize=5.5, fontfamily="monospace")
+        ax.tick_params(length=0)
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+        ax.set_title(tt)
+        ax.set_xlabel("token at the attended position", fontsize=8.5)
+    axs[0].set_ylabel("token read at the reading position", fontsize=8.5)
+    save(fig, "attn_single")
+print("wrote", sorted(os.listdir(OUT)))
+
+if os.path.exists("deck/data/stack_single.npz"):                 # the belief simplex in the residual (context slide)
+    Z = np.load("deck/data/stack_single.npz")
+    ce, cr = Z["cloud_exact"], Z["cloud_read"]
+    idx = np.random.default_rng(0).choice(len(ce), min(9000, len(ce)), replace=False)
+    c = (ce[idx] @ RGB).clip(0, 1)
+    fig, axs = plt.subplots(1, 2, figsize=(4.4, 2.1))
+    for ax, Y, tt in [(axs[0], ce[idx], "exact"), (axs[1], cr[idx], "linear readout")]:
+        xy = bary(Y)
+        ax.scatter(xy[:, 0], xy[:, 1], s=0.6, c=c, alpha=0.5, lw=0, rasterized=True)
+        ax.add_patch(Polygon(CORNERS, closed=True, fill=False, ec="#9a998f", lw=0.7))
+        ax.set_xlim(-0.2, 1.2), ax.set_ylim(-0.2, 1.05), ax.set_aspect("equal"), ax.axis("off"), ax.set_title(tt, fontsize=9)
+    save(fig, "simplex_single")

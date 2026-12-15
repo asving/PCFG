@@ -1,8 +1,9 @@
 # deck/
 
-Slides for Simplex: how a transformer spreads a stack of beliefs across tokens, told through six processes of growing difficulty (flat HMM; brackets with typed opens; hidden types; depth beyond training; coupled brackets with one kind of open; two kinds of open).
+Slides for Simplex (draft 2, 39 slides): what a PCFG is and what visibly pushdown keeps of it; the known picture of belief subspaces; the simplest bracketed process (one type) in detail, including where each stack entry lives; then one element at a time (typed opens, hidden types, parent-child coupling, kinds of open); then refreshing, subspaces across depth, width, depth and length beyond training; and what visibly pushdown leaves out.
 
 - `deck.tex` → `deck.pdf` (build: `tectonic deck.tex`). Modelled on `circuit-race/deck/`: text defines, pictures explain, the speaker narrates.
+- `compute_attn.py`: the best own-bracket reader head of a network, on one held-out sequence (used for the one-type network).
 - `compute.py`: everything that needs a trained network (one example sequence, per-type belief scatter, one attention map, depth means). Seconds per network on the laptop; writes `data/*.npz`.
 - `figs.py`: all figures in `figures/`. Numbers not in `data/` are copied from `../runs/*.txt` and `../figures/data.json`; the source is named beside each.
 
@@ -12,4 +13,4 @@ From `PCFG/`, with a Python that has torch and matplotlib (e.g. `../group-belief
     python deck/figs.py
     cd deck && tectonic deck.tex
 
-Networks used: `night_d128_L4_T128_s1` (Mess3, hidden opens; examples, scatter, attention, depth), `mess3+open_night_d128_L4_T128_s0` (typed opens), the pilot (probe-by-block figure and `figures/data.json`), and the `depthin`, `tagin`, `deprot`, `rotboth`, `vpa_*` runs for the later sections. Tables quote the main README.
+The one-type section uses `mess3_single_single_d128_L4_T128_s0` and `../stack.py runs/... --save deck/data/stack_single.npz`. Networks used elsewhere: `night_d128_L4_T128_s1` (Mess3, hidden opens; examples, scatter, attention, depth), `mess3+open_night_d128_L4_T128_s0` (typed opens), the pilot (probe-by-block figure and `figures/data.json`), and the `depthin`, `tagin`, `deprot`, `rotboth`, `vpa_*` runs for the later sections. Tables quote the main README.

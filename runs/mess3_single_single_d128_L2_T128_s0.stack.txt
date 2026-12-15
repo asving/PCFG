@@ -1,0 +1,9 @@
+runs/mess3_single_single_d128_L2_T128_s0: mess3_single, 2 layers, d = 128; 1024 sequences of 128
+shared belief probe, held out, all positions: R^2 0.985
+
+ levels up  positions  read at t  read at p_l
+         0      32768      0.985        0.985
+         1      21274      0.509        0.986
+         2      13304      0.031        0.987
+         3       8242      0.027        0.986
+         4       5124      0.015        0.986

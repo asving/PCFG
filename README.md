@@ -809,6 +809,38 @@ Belief updating multiplies the state by one matrix per token, so what a componen
 
 Tom Quantum shows that a group inside the monoid, even a non-solvable one, is not what makes a process hard: its group is not compact, and products of random boosts forget where they started. What does not forget is a finite group acting by permutation, such as the phase in RRXOR or the relabellings along a path in the nested processes: Z3 in `vpa_shift` and `vpa_c3`, the six relabellings of three types in `vpa_s3`.
 
+## The simplest case, and where the stack lives (15 December)
+
+**One type** (`mess3_single`: every bracket runs the same Mess3, so Bayes needs only the stack of state beliefs). Networks of 1 to 4 layers, d = 128, 20,000 steps, seed 0, trained on a cluster GPU (`single_queue.sh`, `single_post.sh`). Excess loss over Bayes, mnat/token (`runs/mess3_single_single_d128_L<L>_T128_s0.validate.txt`):
+
+| | all | new bracket with an earlier one at its depth | just read a close | after a long child |
+|---|---|---|---|---|
+| 1 layer | 15.0 | 0.9 | 138.6 | 26.2 |
+| 2 layers | 0.7 | 0.2 | 3.3 | 2.2 |
+| 3 layers | 0.4 | 0.1 | 1.7 | 1.1 |
+| 4 layers | 0.3 | 0.1 | 1.0 | 1.0 |
+| depth tag only, no bracket tag | 20.6 | 123.7 | 19.6 | 2.5 |
+| forgets the parent at a close | 20.9 | 0.0 | 215.6 | 24.6 |
+
+- One layer is right inside a bracket and fails just after a close, where the parent's tokens sit behind the child.
+- Two layers suffice to within 3.3 mnat. Block 2's heads read the own thread (0.89 of attention just after a close), and one block-2 head puts 0.97 on the closed child. Patching after a close: 0.82 of the effect through the parent's own tokens and 0.23 through other positions. How the two-layer network finds its bracket without a separate tag step is not yet explained (its tag probe reads only 0.64).
+- Four layers: probes in the order of the steps (depth 0.97 after block 1; tag 0.73, index 0.81 after block 2; state 0.99 after block 4); block 4 head 3 puts 0.94 on own content just after a close; patching puts the whole effect on the parent's own tokens; changing tokens outside the bracket moves the prediction by at most 0.1 mnat.
+
+**Where the stack lives** (`stack.py`). At position t at depth D, Bayes keeps one belief per level. The entry l levels up equals the active-bracket belief at p_l(t), the last position before the open of the child on the path, and has not changed since. So the whole stack at t is the belief read at D + 1 tokens: t, p_1(t), ..., p_D(t). R² on held-out sequences, last block (`runs/NAME.stack.txt`):
+
+| levels up | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| one type, 4 layers: probe for that level, at t | 0.99 | 0.21 | 0.06 | 0.01 | 0.00 |
+| one type, 4 layers: the one belief probe, at p_l(t) | 0.99 | 0.99 | 0.99 | 0.99 | 0.99 |
+| typed opens: at t | 0.93 | 0.22 | 0.09 | 0.06 | 0.04 |
+| typed opens: at p_l(t) | 0.93 | 0.93 | 0.93 | 0.93 | 0.93 |
+| hidden types: at t | 0.89 | 0.10 | 0.01 | −0.01 | −0.02 |
+| hidden types: at p_l(t) | 0.89 | 0.89 | 0.89 | 0.89 | 0.90 |
+
+The second row of each pair is the one shared probe applied at p_l, so it says the entry is there to be read at that token; the patching results say that at a close the network rebuilds it from the parent's own tokens rather than copying it from p. The 2- and 3-layer one-type networks read level 1 at t with R² 0.51 and 0.42: a trace of the last parent tokens, as in the ancestors probe above.
+
+The `.json` logs of these four runs were truncated when copied off the pod; their training history stops at step 11,000. Checkpoints and the validation outputs are complete.
+
 ## Not yet done
 
 - More seeds. The pilot is one.
@@ -836,6 +868,8 @@ Tom Quantum shows that a group inside the monoid, even a non-solvable one, is no
 | `flat.py` | one component alone on a flat sequence: is its belief readable from one layer |
 | `design.py` | shortcut prices across families |
 | `coupled.py` | coupled brackets: exactness check and the cost of limited reads |
+| `stack.py` | where each entry of the exact stack can be read: at the current token or at the token where it was last on top |
+| `deck/` | slides for Simplex (`deck.pdf`); `deck/README.md` |
 | `runs/` | training logs; checkpoints are not committed |
 
 ```

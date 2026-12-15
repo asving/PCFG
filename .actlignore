@@ -1,0 +1,6 @@
+runs/
+figures/
+logs/
+deck/
+*.log
+.git/

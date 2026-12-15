@@ -1,0 +1,772 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamercolor{frametitle}{fg=black}
+\setbeamercolor{structure}{fg=black!75}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+\definecolor{tA}{HTML}{2a78d6}
+\definecolor{tB}{HTML}{eb6834}
+\definecolor{tC}{HTML}{1baf7a}
+\definecolor{bad}{HTML}{d23c3c}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\op}{\texttt{\#}}
+\tikzset{
+  tok/.style={font=\ttfamily\small, minimum width=5mm, inner sep=1pt},
+  wire/.style={-{Stealth[length=2mm]}, thick, black!60},
+  belief/.style={draw, rounded corners=2pt, minimum height=5mm, minimum width=14mm, font=\scriptsize},
+}
+
+\title{Beliefs factored across tokens}
+\subtitle{A transformer on a visibly pushdown process}
+\author{Asvin G.\ and Claude}
+\date{December 2026 \quad (draft 1)}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Question}
+\Large
+At each token, the residual stream holds the belief state.
+
+\medskip
+When the belief state is a stack that grows with the input, how is it spread across tokens?
+
+\vspace{10mm}
+\normalsize
+\textbf{Setting.}
+\begin{itemize}
+\item A process whose Bayesian state is one belief per open bracket.
+\item A transformer: fixed width per token, no recurrence, no stack.
+\item Exact Bayes is known, so every probe and every loss has a ground truth.
+\end{itemize}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Examples, in order}
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}rlll@{}}
+\toprule
+& process & what Bayes needs & what we see\\
+\midrule
+0 & one HMM, no brackets & a belief & in one block\\
+1 & brackets, type named at the open & a stack of state beliefs & factored across tokens\\
+2 & brackets, type hidden & a stack of (type, state) beliefs & $K$ state beliefs at once\\
+3 & 2, deeper than training & the same & fails; we know why\\
+4 & brackets coupled to their parents & two recursions over the tree & done at once\\
+5 & coupling chosen by the kind of open & an ordered product along the path & one level per layer\\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+%===============================================================
+\begin{frame}{The process}
+\centering
+\begin{tikzpicture}[x=6.5mm]
+\foreach \t [count=\i] in {\#,A,A,\#,B,B,B,\#,C,\},B,],A,)} \node[tok] at (\i,0) {\t};
+\draw[tA, line width=2.5pt] (0.7,0.45) -- (14.3,0.45);
+\draw[tB, line width=2.5pt] (3.7,0.7) -- (12.3,0.7);
+\draw[tC, line width=2.5pt] (7.7,0.95) -- (10.3,0.95);
+\node[font=\scriptsize, text=tA, right] at (14.4,0.45) {type \texttt{)}};
+\node[font=\scriptsize, text=tB, right] at (12.4,0.7) {type \texttt{]}};
+\node[font=\scriptsize, text=tC, right] at (10.4,0.95) {type \texttt{\}}};
+\end{tikzpicture}
+
+\vspace{4mm}
+\raggedright
+Content tokens \texttt{A B C}; one open \op; $K=3$ closes \texttt{) ] \}}.
+\begin{itemize}
+\item \op\ opens a bracket of hidden type $k\in\{1,2,3\}$, uniform.
+\item Content directly inside a bracket comes from Mess3$_k$; the $K$ components share the vocabulary.
+\item A bracket closes with $c_k$: the type is revealed only at the end.
+\item When a child closes, the parent's Mess3 resumes from where it stopped.
+\end{itemize}
+\small
+\[
+X_{k,s}\to x\,X_{k,s'}\ \ (1-p_o-p_c)\,T_k^{x}[s,s'],\qquad
+X_{k,s}\to \op\,X_{j,u}\,X_{k,s}\ \ p_o/9,\qquad
+X_{k,s}\to c_k\ \ p_c
+\]
+$p_o=0.10$, $p_c=0.12$, depth $\le 8$, $T=128$. The root $R_{k,s}$ is the same without the close.
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{The exact filter is a stack}
+\centering
+\begin{tikzpicture}[x=6.5mm]
+\foreach \t [count=\i] in {\#,A,A,\#,B,B,B,\#,C} \node[tok] (t\i) at (\i,0) {\t};
+\node[tok] at (10,0) {\textbf{?}};
+\draw[tA, line width=2.5pt] (0.7,0.45) -- (9.6,0.45);
+\draw[tB, line width=2.5pt] (3.7,0.7) -- (9.6,0.7);
+\draw[tC, line width=2.5pt] (7.7,0.95) -- (9.6,0.95);
+\node[belief, fill=tC!15] (b3) at (14,1.1) {$b_3$: inner};
+\node[belief, fill=tB!15] (b2) at (14,0.5) {$b_2$: middle};
+\node[belief, fill=tA!15] (b1) at (14,-0.1) {$b_1$: outer};
+\node[font=\scriptsize, below=1mm of b1] {stack at position 9};
+\draw[wire] (10.4,0) -- (b3.west);
+\end{tikzpicture}
+
+\vspace{6mm}
+\[
+b_\ell\in\Delta(\{1..K\}\times\{1..S\}),\qquad \dim(\text{stack at depth } D) = (D+1)(KS-1)
+\]
+\[
+\text{depth } 8:\ 9\times 8 = 72\ \text{numbers}\quad(81\ \text{unnormalized})
+\]
+
+\vspace{3mm}
+\begin{tabular}{@{}ll@{}}
+\op & push the prior\\
+content & update the top\\
+close & pop; the top is the parent's belief as it was before the child\\
+\end{tabular}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{An algorithm without a stack}
+\small
+\textbf{Thread} of a bracket: the tokens directly inside it. Three operations, one head each:
+
+\medskip
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+operation & & as attention\\
+\midrule
+count & running sum & even attention\\
+most recent & latest earlier position matching a key & content match, ties to recency\\
+gather & sum over positions sharing a tag & content match\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\footnotesize
+\begin{tabular}{@{}rlll@{}}
+\toprule
+& quantity at position $i$ & & how\\
+\midrule
+1 & depth & opens $-$ closes & count\\
+2 & tag & the \op\ that opened $i$'s bracket & latest \op\ at depth$[i]$\\
+3 & index & own-thread tokens read & count over the tag\\
+4 & state & Mess3$_k$ belief, every $k$ & gather the thread\\
+5 & evidence & $\log P(x\mid\text{thread},k)$ & local\\
+6 & type & $\log P(k\mid\text{thread})$ & gather the evidence\\
+7 & belief & type $\times$ state $\to$ next token & local\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\raggedright
+Exact: matches the stack filter to $10^{-13}$ on four families.
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{The stack is spread across tokens}
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}l*{14}{c}@{}}
+read & \textasciicircum & \# & A & A & \# & B & B & B & \# & C & ) & B & \} & A\\
+position & 0&1&2&3&4&5&6&7&8&9&10&11&12&13\\
+\midrule
+1 depth & 0&1&1&1&2&2&2&2&3&3&2&2&1&1\\
+2 tag & 0&1&1&1&4&4&4&4&8&8&\textbf{4}&4&\textbf{1}&1\\
+3 index & 0&0&1&2&0&1&2&3&0&1&\textbf{3}&4&\textbf{2}&3\\
+\end{tabular}
+
+\vspace{8mm}
+\normalsize
+\begin{tabular}{@{}lllll@{}}
+\toprule
+just read & depth & tag & index & belief subspace\\
+\midrule
+content & same & same & $+1$ & own bracket, updated\\
+\op & $+1$ & self & 0 & prior\\
+close & $-1$ & parent's \op & parent's & parent's, as before the child\\
+\bottomrule
+\end{tabular}
+
+\vspace{6mm}
+\raggedright
+One subspace at every depth. Nothing is stored at a push; nothing is fetched at a pop.
+\end{frame}
+
+%===============================================================
+\begin{frame}{Example 0: one component, no brackets}
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+component & excess loss (mnat/tok) & belief $R^2$, last block & untrained\\
+\midrule
+Mess3 $(0.05, 0.85)$ & 0.05 & 0.998 & 0.876\\
+clock (Mess3, advancing) & 0.10 & 0.995 & 0.669\\
+fern (FRDN) & 0.01 & 0.990 & 0.601\\
+Tom Quantum, $\beta/\alpha=0.364$ & 0.35 & 0.982 & 0.668\\
+Tom Quantum, $\beta/\alpha=2.747$ & 1.44 & 0.964 & 0.440\\
+\midrule
+RRXOR (control) & 0.01 & 0.669 & 0.091\\
+\bottomrule
+\end{tabular}
+
+\vspace{6mm}
+\raggedright\small
+4 layers, $d=64$, flat sequences. The components used below are readable from one block.
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Example 1: the open names the type}
+\centering
+\begin{columns}[c]
+\column{0.68\textwidth}
+\includegraphics[height=0.8\textheight]{figures/example_open.pdf}
+\column{0.3\textwidth}
+\small \texttt{( [ \{} in place of \op: the type is known at the open (except the root's).
+
+\bigskip
+\scriptsize ring: exact\\ dot: linear readout, last block, coloured by the bracket's type\\ bars: brackets, open to close
+\end{columns}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Example 2: the type is hidden}
+\centering
+\begin{columns}[c]
+\column{0.68\textwidth}
+\includegraphics[height=0.8\textheight]{figures/example_hidden.pdf}
+\column{0.3\textwidth}
+\small The same sequence, \op\ for every open.
+
+\bigskip
+\scriptsize ring: exact\\ dot: linear readout, last block, coloured by the bracket's true type\\ bars: brackets, open to close
+\end{columns}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Loss against shortcuts}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+excess loss, mnat/token & all & new bracket$^*$ & just read a close\\
+\midrule
+depth tag only, no bracket tag & 46.2 & 140.6 & 41.5\\
+no reset at an open & 258.1 & 499.0 & 227.7\\
+no type inference & 46.1 & 4.7 & 44.3\\
+forgets the parent at a close & 18.7 & 0.0 & 71.7\\
+recency in positions, not thread tokens & 2.1 & 0.0 & 2.0\\
+\midrule
+\textbf{network} (Mess3, 4 layers, $d=128$) & \textbf{1.2} & \textbf{0.1} & \textbf{2.5}\\
+\bottomrule
+\end{tabular}
+
+\vspace{6mm}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+family & Mess3 & clock & fern & Tom Quantum (6 layers) & Mess3, typed opens\\
+\midrule
+network, all positions & 1.2 & 1.8 & 4.6 & 4.7 & 0.8\\
+\bottomrule
+\end{tabular}
+
+\vspace{3mm}
+\raggedright\scriptsize $^*$ a new bracket with an earlier bracket at the same depth
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{$K$ state beliefs at once}
+\begin{columns}[c]
+\column{0.58\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/scatter.pdf}
+\column{0.40\textwidth}
+\small
+Plane overlap between two types' state beliefs, block before last (chance 0.02):
+
+\medskip
+\begin{tabular}{@{}lc@{}}
+\toprule
+Mess3 & 0.12--0.16\\
+clock & 0.07--0.12\\
+Tom Quantum & 0.00--0.12\\
+untrained & 0.93--0.98\\
+\bottomrule
+\end{tabular}
+
+\medskip
+Type $k$'s belief, read where $k$ is unlikely ($P<0.1$): $R^2$ 0.94; where likely: 0.95.
+\end{columns}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Refreshed at every open, restored at every close}
+\centering
+\includegraphics[width=\textwidth]{figures/events.pdf}
+
+\vspace{4mm}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+tokens changed & KL where exact is unchanged & where exact changes (exact / network)\\
+\midrule
+root bracket's & 0.1 & 140.8 / 140.6\\
+depth $\le 1$ & 0.1 & 143.5 / 143.1\\
+a closed bracket's content & 0.1 & 138.3 / 134.8\\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Rebuilt at the close, not carried}
+\small
+\begin{columns}[T]
+\column{0.5\textwidth}
+\centering
+\textbf{Probe from positions inside a bracket} ($R^2$, last block)
+
+\medskip
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& Mess3 & clock & TQ & fern\\
+\midrule
+own state & 0.95 & 0.93 & 0.88 & 0.86\\
+own type & 0.96 & 0.95 & 0.85 & 0.82\\
+parent state & 0.19 & 0.25 & 0.12 & 0.03\\
+parent type & 0.05 & 0.01 & 0.02 & 0.05\\
+grandparent state & 0.03 & 0.00 & 0.00 & 0.01\\
+\bottomrule
+\end{tabular}
+\column{0.5\textwidth}
+\centering
+\textbf{Patching after a close} (share of effect)
+
+\medskip
+\begin{tabular}{@{}lcc@{}}
+\toprule
+patched & net & algorithm\\
+\midrule
+parent's earlier tokens & 0.79 & 0.75\\
+parent's last token & 0.18 & 0.29\\
+anything else & 0.00 & 0\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tikzpicture}[x=5mm]
+\foreach \t [count=\i] in {A,A,B,\#,C,C,\},\textbf{?}} \node[tok] (p\i) at (\i,0) {\t};
+\draw[tA, line width=2pt] (0.6,0.4) -- (8.4,0.4);
+\draw[tC, line width=2pt] (3.7,0.65) -- (7.3,0.65);
+\draw[wire, tA] (p8.south) to[bend left=35] (p1.south);
+\draw[wire, tA] (p8.south) to[bend left=30] (p3.south);
+\draw[wire, black!25, dashed] (p8.south) to[bend left=25] (p6.south);
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Attention follows the bracket}
+\centering
+\includegraphics[width=0.88\textwidth]{figures/attn.pdf}
+
+\small Just after a close: block 4 head 1 puts 0.90 on own tokens (even spread: 0.12).
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{The steps appear in order}
+\begin{columns}[c]
+\column{0.55\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/probes.pdf}
+\column{0.43\textwidth}
+\small
+\begin{tabular}{@{}ll@{}}
+block 1 & depth (count)\\
+blocks 2--3 & tag, index, evidence\\
+block 4 & type, belief\\
+\end{tabular}
+
+\medskip
+Training order: filtering inside a bracket is learnt before resuming after a close (extra loss at resumes: 27, 15, 3 mnat at steps 1k, 1.5k, 8k).
+\end{columns}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{One subspace at every depth}
+\small
+\centering
+One probe for all depths, against one per depth ($R^2$, last block):
+
+\medskip
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+& depth 0 & 1 & 2 & 3 & $\ge 4$\\
+\midrule
+Mess3, shared & 0.946 & 0.947 & 0.946 & 0.946 & 0.944\\
+Mess3, per depth & 0.951 & 0.950 & 0.950 & 0.950 & 0.949\\
+Tom Quantum, shared & 0.796 & 0.887 & 0.893 & 0.865 & 0.874\\
+Tom Quantum, per depth & 0.803 & 0.891 & 0.897 & 0.869 & 0.880\\
+\bottomrule
+\end{tabular}
+
+\vspace{6mm}
+Overlap of the belief subspace fitted at two different depths:
+
+\medskip
+\begin{tabular}{@{}lccc@{}}
+\toprule
+& two depths & two halves of one depth & two types\\
+\midrule
+Mess3 & 0.95--0.99 & 0.99 & 0.81\\
+clock & 0.98--1.00 & 1.00 & 0.44\\
+Tom Quantum & 0.95--0.99 & 1.00 & 0.13\\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Width below the full stack}
+\centering
+Mess3, 4 layers. A full depth-8 stack is 81 numbers.
+
+\vspace{4mm}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}rcccc@{}}
+\toprule
+$d$ & all & depth 0 & depth 3 & depth 6\\
+\midrule
+128 & 1.2 & 1.1 & 1.3 & 1.7\\
+64 & 2.2 & 1.8 & 2.5 & 3.4\\
+32 & 5.0 & 3.8 & 5.8 & 8.2\\
+16 & 10.0 & 6.8 & 10.7 & 18.0\\
+\midrule
+\multicolumn{2}{@{}l}{forgets the parent at a close} & \multicolumn{3}{c}{18.7 overall, 71.7 just after a close}\\
+\bottomrule
+\end{tabular}
+
+\vspace{4mm}
+\small excess loss, mnat/token (seed 1)
+\end{frame}
+
+%===============================================================
+\begin{frame}{Example 3: deeper than training}
+\begin{columns}[c]
+\column{0.55\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/depth_ood.pdf}
+\column{0.43\textwidth}
+\small
+Trained with depth $\le 8$; tested with the cap lifted.
+
+\medskip
+\begin{tabular}{@{}lccc@{}}
+\toprule
+probe at depth & 7 & 9 & 11\\
+\midrule
+depth readout & 6.93 & 8.59 & 9.86\\
+tag $R^2$ & 0.81 & 0.16 & $-0.87$\\
+type $R^2$ & 0.82 & 0.22 & $-0.16$\\
+state $R^2$ & 0.92 & 0.85 & 0.78\\
+\bottomrule
+\end{tabular}
+
+\medskip
+Step 2, the tag, breaks first.
+\end{columns}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Step 2 is an equality test}
+\[
+\mathrm{tag}(i)=\max\{\,j\le i:\ x_j=\op,\ \ \mathrm{depth}(j)=\mathrm{depth}(i)\,\}
+\]
+An attention score is bilinear: $\ \mathrm{score}(i,j)=\langle Q\,c(\mathrm{depth}\,i),\ K\,c(\mathrm{depth}\,j)\rangle$.
+
+\medskip
+Need $\langle Qc(a),Kc(b)\rangle$ maximal exactly at $a=b$.
+
+\vspace{4mm}
+\begin{tabular}{@{}lll@{}}
+\toprule
+code $c(d)$ & equality as a score & depths\\
+\midrule
+$d$ (a line) & no & --\\
+$(\cos\theta d,\ \sin\theta d)$ (a circle) & $\cos\theta(a-b)$ & $< 2\pi/\theta$\\
+\bottomrule
+\end{tabular}
+
+\vspace{4mm}
+\centering
+\begin{tikzpicture}
+\draw[black!30] (0,0) circle (1);
+\foreach \d in {0,...,8} {\fill ({cos(40*\d-90)},{sin(40*\d-90)}) circle (1.6pt); \node[font=\scriptsize] at ({1.25*cos(40*\d-90)},{1.25*sin(40*\d-90)}) {\d};}
+\node[font=\small, right] at (1.7,0) {$\theta\approx 40^\circ$: nine trained depths fill the circle};
+\end{tikzpicture}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{The network's code is that circle}
+\centering
+\includegraphics[width=0.78\textwidth]{figures/angle.pdf}
+
+\vspace{2mm}
+\small
+\begin{tabular}{@{}lccccccccccccc@{}}
+\toprule
+depth & 0&1&2&3&4&5&6&7&8&9&10&11&12\\
+angle ($^\circ$), block 3 & 0&49&88&125&162&202&244&286&323&\color{bad}339&\color{bad}341&\color{bad}340&\color{bad}339\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\small Unseen depths share one angle (also in clock, Tom Quantum, and with depth as input).
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Make the comparison relative}
+\begin{columns}[c]
+\column{0.52\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/depth_fix.pdf}
+\column{0.46\textwidth}
+\small
+\textbf{Depth-relative attention}: rotate 8 of 16 query/key pairs by $\omega_m\cdot\mathrm{depth}$,
+\[
+\mathrm{score}(i,j) = f\big(\mathrm{depth}(i)-\mathrm{depth}(j),\,\dots\big)
+\]
+
+\medskip
+\begin{tabular}{@{}lcc@{}}
+\toprule
+handed & depths 0--7 & 9--12\\
+\midrule
+nothing & 0.6--2.1 & 18--46\\
+depth, as input & 0.3--1.3 & 16--56\\
+the tag & 0.2--0.6 & 0.9--1.8\\
+depth, relative & 0.2--0.3 & 0.5--0.7\\
+\bottomrule
+\end{tabular}
+
+\medskip
+Steps 3--7 are depth-free once the tag is right.
+\end{columns}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Length: the same failure, not fixed}
+\centering
+Rotary positions and depth-relative attention; trained on 128 tokens, tested on 512.
+
+\vspace{4mm}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+positions & 0--127 & 128--255 & 256--383 & 384--511\\
+\midrule
+excess loss, mnat/token & 0.21 & 15.7 & 35.4 & 71.0\\
+reader heads on own bracket & 0.94 & 0.73 & 0.56 & 0.33\\
+\quad on tokens $\ge 128$ back & 0.00 & 0.20 & 0.38 & 0.63\\
+tag probe $R^2$ & 0.95 & 0.31 & 0.16 & 0.03\\
+\midrule
+keys $\ge 128$ back hidden & 0.21 & 6.2 & 9.3 & 12.7\\
+\bottomrule
+\end{tabular}
+
+\vspace{4mm}
+\small no inference at all: 74--86
+\end{frame}
+
+%===============================================================
+\begin{frame}{Example 4: brackets coupled to their parents}
+\small
+\begin{itemize}
+\item \textbf{coupling}: a child's type $\sim \Pi[\text{parent's type}]$;
+\item \textbf{hidden closes}: one close token for every type.
+\end{itemize}
+
+\medskip
+\begin{columns}[c]
+\column{0.5\textwidth}
+\centering
+\begin{tikzpicture}[level distance=9mm, sibling distance=14mm,
+  every node/.style={circle, draw, minimum size=5mm, inner sep=0, font=\scriptsize}]
+\node (r) {$k_0$}
+  child {node (a) {$k_1$} child {node (c) {$k_3$}} child {node {$k_4$}}}
+  child {node {$k_2$}};
+\draw[-{Stealth}, tB, thick] ([xshift=-3mm]r.west) to[bend right=40] node[left, draw=none, font=\scriptsize] {down} ([xshift=-3mm]c.west);
+\draw[-{Stealth}, tA, thick] ([xshift=-1mm]c.east) to[bend right=50] node[right, draw=none, font=\scriptsize, pos=0.5, xshift=1mm] {up} ([xshift=1mm]a.east);
+\end{tikzpicture}
+\column{0.5\textwidth}
+\textbf{down}: child's prior $\pi=b_{\rm open}\,\Pi$; $b_{\rm open}$ used the parent's prior, from the grandparent, \dots
+
+\medskip
+\textbf{up}: at the close the parent gains $\log(\Pi\,L)$, $L(j)=P(\text{child's subtree}\mid j)$.
+\end{columns}
+
+\medskip
+\centering\footnotesize
+\texttt{vpa\_shift}: $\Pi=0.95\,\text{shift}+0.05$. Observers that truncate a recursion (excess loss, mnat/token):
+
+\smallskip
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+& neither & 1 read down & 2 & 3 & 5 & all down, 0 up & 1 up & 2 up\\
+\midrule
+all & 36.7 & 15.6 & 8.2 & 4.4 & 1.1 & 9.3 & 3.4 & 1.2\\
+depth $\ge 5$ & 45.3 & 24.5 & 15.4 & 10.4 & 3.5 & 10.5 & 3.2 & 0.8\\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{One kind of open: done at once}
+\begin{columns}[c]
+\column{0.5\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/vpa_shift.pdf}
+\column{0.48\textwidth}
+\small
+Flat in depth from 3 layers; 2 layers already below the 3-read observer at depth $\ge 5$.
+
+\medskip
+Block 4 of the 4-layer network: one head per class of depth difference mod 3 (0.23 on own class, 0.01 on each other).
+
+\medskip
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+layers & 2 & 3 & 4 & 6\\
+\midrule
+loss & 8.2 & 3.6 & 2.4 & 1.3\\
+reads 2+ up cut & 19.3 & 12.1 & 10.4 & 5.1\\
+share lost$^*$ & all & 67\% & 58\% & 26\%\\
+\bottomrule
+\end{tabular}
+
+\scriptsize $^*$ of the way to the 1-read observer (16.2)
+
+\medskip
+Shallow: gather at once. Deep: relay through the positions in between.
+\end{columns}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Example 5: the kind of open chooses the coupling}
+\[
+\Pi_{\texttt{(}} = \text{add 1 mod 3},\qquad \Pi_{\texttt{[}} = \text{swap } 0 \leftrightarrow 1\qquad(\text{each } 0.95\,\sigma + 0.05)
+\]
+\[
+\langle\, \texttt{(},\ \texttt{[}\,\rangle = S_3,\qquad \texttt{(}\,\texttt{[}:\ 0\mapsto 0,\qquad \texttt{[}\,\texttt{(}:\ 0\mapsto 2
+\]
+Relabelling from an ancestor to a bracket: the ordered product of the kinds on the path.
+
+\vspace{4mm}
+\centering
+\begin{tikzpicture}[x=7mm]
+\node[tok, text=tB] at (1,0) {(}; \node[tok] at (2,0) {A}; \node[tok] at (3,0) {B};
+\node[tok, text=tA] at (4,0) {[}; \node[tok] at (5,0) {A};
+\node[tok, text=tB] at (6,0) {(}; \node[tok] at (7,0) {C};
+\node[tok, text=tA] at (8,0) {[}; \node[tok] at (9,0) {B}; \node[tok] at (10,0) {\textbf{?}};
+\node[font=\small, right] at (10.5,0) {$\sigma = \Pi_{\texttt{[}}\,\Pi_{\texttt{(}}\,\Pi_{\texttt{[}}\,\Pi_{\texttt{(}}$};
+\end{tikzpicture}
+
+\vspace{4mm}
+\raggedright
+\begin{tabular}{@{}ll@{}}
+\toprule
+\texttt{vpa\_s3} & \texttt{(} = add 1, \texttt{[} = swap: non-commuting, all of $S_3$\\
+\texttt{vpa\_c3} (control) & \texttt{(} = add 1, \texttt{[} = add 2: commuting, $C_3$\\
+\midrule
+both & same components, rates, coupling strength; same observer costs\\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Two kinds of open: a ladder}
+\begin{columns}[c]
+\column{0.5\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/ladder.pdf}
+\column{0.48\textwidth}
+\small
+Each network sits beside a read-limited observer: 2 layers under one read; 3 at one; 4 at two; 6 at three.
+
+\medskip
+6 layers, last block: one head on the own open (0.97), one on the parent's tokens (0.96), one on the grandparent's (0.98).
+
+\medskip
+The commuting control is no easier.
+\end{columns}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{One kind against two}
+\centering
+\includegraphics[width=\textwidth]{figures/vpa_depth.pdf}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{What is composed}
+\centering
+Linear readout of the relabelling, depth $\ge 5$, last block (share named correctly):
+
+\vspace{4mm}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+relabelling over & classes & chance & 2 layers & 3 & 4 & 6\\
+\midrule
+last 1 level (own kind) & 2 & 0.50 & 0.91 & & 1.00 & \\
+last 2 levels & 4 & 0.26 & 0.64 & 0.80 & 0.92 & 0.99\\
+last 3 levels & 6 & 0.26 & 0.36 & 0.47 & 0.66 & 0.63\\
+the whole path from the root & 6 & 0.18 & 0.17 & & 0.19 & \\
+its sign (abelian part) & 2 & 0.52 & 0.49 & & 0.49 & \\
+\bottomrule
+\end{tabular}
+
+\vspace{5mm}
+\small With one kind (\texttt{vpa\_shift}) the whole relabelling is depth mod 3: named at 1.00.
+\end{frame}
+
+%===============================================================
+\begin{frame}{Summary}
+\footnotesize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lll@{}}
+\toprule
+& learnt? & mechanism\\
+\midrule
+stack spread across tokens & yes, every family & tag, then gather own thread\\
+belief refreshed at \op, rebuilt at a close & yes & parent read from its own tokens\\
+$K$ state beliefs, own subspaces, every depth & yes & \\
+depth beyond training & no & equality test on a full circle\\
+\quad with depth-relative attention & yes & scores see depth differences only\\
+length beyond training & no & scores untrained beyond 128 back\\
+coupling fixed by depth & yes, at once & relabelling read from depth\\
+coupling fixed by the path & one level per layer & no global relabelling, not its sign\\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Open}
+\begin{itemize}
+\item More seeds; longer training on \texttt{vpa\_s3} and \texttt{vpa\_c3} (still improving at 20k steps).
+\item Depth-relative attention on the two-kind processes: can a network then reach all enclosing opens at once?
+\item An emission that depends on the sign of the relabelling: is the abelian shadow learnt first?
+\item A network that counts its own depth and still compares it relatively.
+\item The random hierarchy model: up and down flows with no direct evidence at internal nodes.
+\end{itemize}
+\end{frame}
+
+\end{document}

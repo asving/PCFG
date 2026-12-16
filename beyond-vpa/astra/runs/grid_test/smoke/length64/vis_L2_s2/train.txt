@@ -1,0 +1,21 @@
+vis_stack_n64_d128_L2_s2 {'design': False, 'fifo': False, 'noise': 0.1, 'lr': 0.001, 'cue': 'vis', 'device': 'cpu', 'out': '../../runs/grid_test/smoke/length64/vis_L2_s2', 'save': [1], 'n': 64, 'k': 4, 'd': 128, 'layers': 2, 'heads': 4, 'batch': 4, 'steps': 2, 'every': 1, 'eval_seqs': 8, 'seed': 2}
+/Users/asvin/astera-claude/PCFG/beyond-vpa/astra/cluster/turn_scale/turn.py:62: RuntimeWarning: divide by zero encountered in matmul
+  laws = {'bayes': post @ emission, 'mode': emission[rows[:, None], post.argmax(-1)]}
+/Users/asvin/astera-claude/PCFG/beyond-vpa/astra/cluster/turn_scale/turn.py:62: RuntimeWarning: overflow encountered in matmul
+  laws = {'bayes': post @ emission, 'mode': emission[rows[:, None], post.argmax(-1)]}
+/Users/asvin/astera-claude/PCFG/beyond-vpa/astra/cluster/turn_scale/turn.py:62: RuntimeWarning: invalid value encountered in matmul
+  laws = {'bayes': post @ emission, 'mode': emission[rows[:, None], post.argmax(-1)]}
+/Users/asvin/astera-claude/PCFG/beyond-vpa/astra/cluster/turn_scale/turn.py:73: RuntimeWarning: divide by zero encountered in matmul
+  laws[size] = w @ emission
+/Users/asvin/astera-claude/PCFG/beyond-vpa/astra/cluster/turn_scale/turn.py:73: RuntimeWarning: overflow encountered in matmul
+  laws[size] = w @ emission
+/Users/asvin/astera-claude/PCFG/beyond-vpa/astra/cluster/turn_scale/turn.py:73: RuntimeWarning: invalid value encountered in matmul
+  laws[size] = w @ emission
+read range  sites  E[max p(J)]      uniform      mode         0         1         2         4         8    no_src
+ 0-63        512      1.000         1037.51      0.00      0.00      0.00      0.00      0.00      0.00    580.47
+ 0-31        256      1.000         1037.51      0.00      0.00      0.00      0.00      0.00      0.00    566.64
+32-63        256      1.000         1037.51      0.00      0.00      0.00      0.00      0.00      0.00    594.30
+step  mnat/read   first_half  last_half    last_quarter   seconds
+    0    1104.90     1082.07    1127.74        1129.97       0.0
+    1     938.46      922.92     953.99         959.48       0.0
+    2     887.11      876.06     898.16         893.81       0.1

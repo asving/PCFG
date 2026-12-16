@@ -16,3 +16,6 @@ deck/movie_typed/
 deck/movie_hidden/
 .venv-pptx/
 build-pptx/
+
+# astra checkpoints stay local (copies of the cluster ones on /mnt/simplex-shared/pcfg-beyond-vpa/)
+beyond-vpa/**/*.pt

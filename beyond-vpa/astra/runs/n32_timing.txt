@@ -1,0 +1,5 @@
+n=32 suffix=8 N= 2048
+cluster/out/hid_stack_n32_d128_L4_s0_12000.pt penultimate_all 0.474(0.025) penultimate_current 0.400(0.027) penultimate_middle 0.080(0.010) last_all 0.880(0.011)
+cluster/out/hid_stack_n32_d128_L4_s1_12000.pt penultimate_all 0.039(0.007) penultimate_current 0.033(0.007) penultimate_middle 0.006(0.002) last_all 0.986(0.009)
+cluster/out/hid_stack_n32_d128_L6_s0_12000.pt penultimate_all 0.008(0.010) penultimate_current 0.008(0.010) penultimate_middle 0.001(0.001) last_all 0.960(0.003)
+cluster/out/hid_stack_n32_d128_L6_s1_12000.pt penultimate_all 0.678(0.018) penultimate_current 0.303(0.013) penultimate_middle 0.346(0.018) last_all 0.174(0.014)

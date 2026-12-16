@@ -1,0 +1,38 @@
+bridge vs enumeration 256 cases, max error 1.1102230246251565e-16
+n k noise fifo suffix (32, 4, 0.1, False, 8) N 4096 pair change RMS 0.1542944859483922 second-moment ratio (expect 1) 0.977(0.050)
+cluster/out/hid_stack_n32_d128_L2_s0_12000.pt gain 0.243(0.017)
+  suffix share cut1 0.675(0.028)
+  last block Shapley old 0.325(0.028) middle 0.130(0.024) current 0.545(0.032)
+  query delta R2 mean 0.058 0.206
+  query delta R2 variance -0.019 -0.054
+  query delta R2 posterior -0.030 -0.003
+cluster/out/hid_stack_n32_d128_L2_s1_12000.pt gain 0.361(0.019)
+  suffix share cut1 0.342(0.024)
+  last block Shapley old 0.653(0.024) middle 0.145(0.019) current 0.202(0.020)
+  query delta R2 mean 0.057 0.351
+  query delta R2 variance -0.045 -0.076
+  query delta R2 posterior -0.021 0.038
+cluster/out/hid_stack_n32_d128_L4_s0_12000.pt gain 0.703(0.020)
+  suffix share cut1 0.097(0.014) cut2 0.597(0.017) cut3 0.945(0.006)
+  last block Shapley old 0.055(0.006) middle 0.061(0.007) current 0.883(0.008)
+  query delta R2 mean -0.018 0.397 0.652 0.719
+  query delta R2 variance -0.042 -0.128 -0.113 -0.094
+  query delta R2 posterior -0.049 0.059 0.188 0.209
+cluster/out/hid_stack_n32_d128_L4_s1_12000.pt gain 0.685(0.021)
+  suffix share cut1 0.071(0.010) cut2 0.297(0.018) cut3 0.963(0.005)
+  last block Shapley old 0.037(0.005) middle 0.043(0.006) current 0.919(0.007)
+  query delta R2 mean -0.026 0.351 0.646 0.726
+  query delta R2 variance -0.025 -0.062 -0.082 -0.046
+  query delta R2 posterior -0.032 0.054 0.206 0.231
+cluster/out/hid_stack_n32_d128_L6_s0_12000.pt gain 0.804(0.017)
+  suffix share cut1 0.029(0.005) cut2 0.113(0.012) cut3 0.513(0.017) cut4 0.635(0.016) cut5 0.995(0.001)
+  last block Shapley old 0.005(0.001) middle 0.006(0.001) current 0.989(0.001)
+  query delta R2 mean -0.027 0.019 0.379 0.567 0.734 0.807
+  query delta R2 variance -0.039 -0.049 -0.037 -0.059 -0.043 0.012
+  query delta R2 posterior -0.031 -0.030 0.082 0.159 0.278 0.286
+cluster/out/hid_stack_n32_d128_L6_s1_12000.pt gain 0.778(0.018)
+  suffix share cut1 0.043(0.006) cut2 0.109(0.012) cut3 0.369(0.020) cut4 0.912(0.008) cut5 0.974(0.004)
+  last block Shapley old 0.021(0.004) middle 0.246(0.012) current 0.733(0.012)
+  query delta R2 mean -0.013 0.022 0.282 0.652 0.778 0.767
+  query delta R2 variance -0.055 -0.062 -0.082 -0.093 -0.147 -0.070
+  query delta R2 posterior -0.039 -0.047 0.043 0.249 0.300 0.272

@@ -1,0 +1,50 @@
+{
+  "fit": {
+    "group": "long",
+    "seed": 2,
+    "layers": 4,
+    "cue": "hid",
+    "n": 32,
+    "steps": 18000,
+    "d": 128
+  },
+  "smoke": true,
+  "cmd": [
+    "/Users/asvin/astera-claude/group-belief/.venv/bin/python",
+    "-u",
+    "/Users/asvin/astera-claude/PCFG/beyond-vpa/astra/cluster/turn_scale/turn.py",
+    "--device",
+    "cpu",
+    "--n",
+    "32",
+    "--d",
+    "128",
+    "--layers",
+    "4",
+    "--heads",
+    "4",
+    "--batch",
+    "4",
+    "--lr",
+    "0.001",
+    "--steps",
+    "2",
+    "--every",
+    "1",
+    "--save",
+    "1",
+    "--eval_seqs",
+    "8",
+    "--seed",
+    "2",
+    "--out",
+    "../../runs/grid_test/smoke/long/hid_L4_s2",
+    "--cue",
+    "hid"
+  ],
+  "files": {
+    "train.txt": 1013,
+    "hid_stack_n32_d128_L4_s2_1.pt": 3234613,
+    "hid_stack_n32_d128_L4_s2_2.pt": 3234613
+  }
+}

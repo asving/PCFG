@@ -48,5 +48,27 @@ def check(n=5, noise=.2):
     print('paired sources, reads, token shifts, cue encoding OK')
 
 
+def check_grid():
+    import torch
+    from cluster.turn import network
+    torch.set_num_threads(2)
+    torch.manual_seed(52)
+    for layers in (2, 4, 6):
+        model = network(32, 4, 128, layers, 4)
+        for vis in (True, False):
+            x, y, src, cue = sample(np.random.default_rng(42), 8, 32, 4, .1, vis)
+            p = filter_laws(src, cue, y, 4, .1, vis)[0]['bayes']
+            assert np.allclose(p.sum(-1), 1)
+            out = model(torch.tensor(x))
+            loss = torch.nn.functional.cross_entropy(out.flatten(0, 1), torch.tensor(y).flatten())
+            loss.backward()
+            assert all(torch.isfinite(a.grad).all() for a in model.parameters())
+            model.zero_grad()
+            x[:, 45:] = 0
+            assert torch.allclose(out[:, :13], model(torch.tensor(x))[:, :13], atol=1e-6)
+        print('CPU forward/backward and causal prefix OK for grid layers', layers)
+
+
 if __name__ == '__main__':
     check()
+    check_grid()

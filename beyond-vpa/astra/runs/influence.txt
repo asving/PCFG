@@ -1,0 +1,15 @@
+runs/hid_stack_n16_d64_L3_s0_1500.pt mnat/read (SE), N 4096
+  H_Bayes 829.99(2.97) KL 87.61(2.69) true-target CE before 918.54(5.31) after 1418.19(7.20) change 499.64(4.66)
+  blind-target CE before 1422.39(2.66) after 1422.92(2.37) change 0.53(1.20)
+runs/hid_stack_n16_d64_L3_s0_3000.pt mnat/read (SE), N 4096
+  H_Bayes 829.99(2.97) KL 42.11(1.78) true-target CE before 874.01(5.04) after 1466.16(7.35) change 592.15(4.83)
+  blind-target CE before 1469.25(2.28) after 1469.15(1.79) change -0.09(1.39)
+runs/hid_stack_n16_d64_L3_s0_6000.pt mnat/read (SE), N 4096
+  H_Bayes 829.99(2.97) KL 19.68(1.06) true-target CE before 854.14(4.77) after 1479.57(7.21) change 625.44(4.70)
+  blind-target CE before 1481.12(2.14) after 1481.56(1.58) change 0.44(1.42)
+runs/hid_stack_n16_d64_L3_s1_1500.pt mnat/read (SE), N 4096
+  H_Bayes 829.99(2.97) KL 87.43(2.56) true-target CE before 919.17(5.23) after 1411.80(7.22) change 492.64(4.62)
+  blind-target CE before 1416.03(2.63) after 1416.90(2.39) change 0.86(1.22)
+runs/hid_stack_n16_d64_L3_s2_1500.pt mnat/read (SE), N 4096
+  H_Bayes 829.99(2.97) KL 85.22(2.37) true-target CE before 915.65(5.01) after 1415.32(7.16) change 499.67(4.63)
+  blind-target CE before 1420.81(2.53) after 1421.27(2.20) change 0.46(1.27)

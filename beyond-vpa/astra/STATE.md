@@ -1,8 +1,8 @@
 # STATE (astra-pcfg) | 2026-12-16
 
-Read AGENTS, INBOX, the full PCFG README, deck.pdf via PDFKit, process, algorithm, model, train, validate, stack and rhm_family. Initial assignment from deck in progress. No results yet.
+Read AGENTS, INBOX, the full PCFG README, deck.pdf via PDFKit, process, algorithm, model, train, validate, stack and rhm_family. Initial inbox assignment done. See TURN.md for experiment, proof and reproducible commands. First cluster grid complete. Second request sent via OUTBOX.md, pending deck. See the latest sections below.
 
-## Plan before training
+## Original plan before training
 
 Question for each class: what memory across positions and what sequential computation does the *predictive law* require? Separate uncertainty about addresses, uncertainty about values there, and order of reading. Price restricted observers by exact KL before interpreting a model. A fit at one length or a probe alone cannot establish an algorithm or a depth lower bound.
 
@@ -16,4 +16,50 @@ Cluster needed for longer training, depth sweep and replications. Tentative firs
 
 ## First design result
 
-check.py exhausts 50,976 prefix/window cases per cue condition at n=5 K=2, max error 3.3e-16 or 0, and checks shifts and pairing. cluster/turn.py design (runs/design.txt, 512 sequences/cell) at K=4 and noise=.10 (refresh uniformly, effective colour error .075), hidden, late half n=16/32/64, costs of retaining only last four reads plus whole source and cues are 31.92/67.53/105.71 mnat/read. Last eight 4.28/18.91/41.06. Argmax address is worse than uniform on average. Visible exact from source and cues only. New confound to price before interpreting networks: colour repetition alone. Next run short n=16 matched pilots then test how much evidence they use across time.
+check.py exhausts 50,976 prefix/window cases per cue condition at n=5 K=2, max error 3.3e-16 or 0, and checks shifts and pairing. cluster/turn.py --design (runs/design.txt, 512 sequences/cell) at K=4 and noise=.10 (refresh uniformly, effective colour error .075), hidden, late half n=16/32/64, costs of retaining only last four reads plus whole source and cues are 31.92/67.53/105.71 mnat/read. Last eight 4.28/18.91/41.06. Argmax address is worse than uniform on average. Visible exact from source and cues only. Source-free repetition control included in the updated output.
+
+## Short pilot
+
+cluster/turn.py defaults, runs/pilot.txt. n=16, K=4, noise=.1, learned positions, 3 layers, d=64, 4 heads, batch 32, 1500 updates, colour CE only, 512 common test sequences. Seed 0 pilot excess 0.93 visible vs 92.78 hidden mnat/read. Last half 1.70 vs 137.96. Hidden last half optimal source-free 329.82, no read colours 340.58, last colour + source 130.08, last two 81.72. Loss proximity cannot identify window length. Updated design command is cluster/turn.py --design including source-free.
+
+Seeds 1 and 2 complete (cluster/turn.py --seed 1 or 2, runs/pilot1.txt, runs/pilot2.txt). Using independent sequences from evidence.py below for the main three-seed comparison. Predictive test uses projection on p_full minus p_suffix, orthogonal to any function of source, cues and suffix. Also test invariance to changing uninformative cues.
+
+## Replication on fresh sequences
+
+evidence.py runs/*.pt, runs/evidence.txt. 4096 independent sequences shared across seeds 0/1/2. All-read excess mnat 0.476/2.859/0.402 visible vs 86.768/86.146/84.630 hidden. Late 0.803/5.555/0.668 vs 129.433/129.745/129.184. Late hidden optimal last-one 122.220, last-two 78.717, last-four 33.594. Projection on information omitted by last-one 0.075/0.094/0.106 (sequence SE .003), last-four .047/.058/.072 (SE .010–.011). Small but nonzero, no strict one-colour shortcut. Flipping all decoys costs 3.5–6.0 mnat late KL between predictions. This empirical result alone gives no architecture lower bound.
+
+## Longer pilot and entropy bound
+
+cluster/turn.py --cue hid --steps 6000 --save 3000 --every 500, runs/long.txt and evidence.py runs/hid*{3000,6000}.pt in runs/long_evidence.txt. One seed only. All-read KL 42.524 at 3k and 19.030 at 6k, late 65.518 and 31.221. Late omitted-evidence gain beyond last one .543 and .749, beyond four .407 and .610, beyond eight .193 and .396. Reject strict short-window account at this budget. Do not equate 1500 checkpoint of different schedule with the short run.
+
+bound.py (runs/bound.txt) enumerates a six-read block with its final address given initial address and iid source. H(reads|source)/read asymptotically <=893.012 mnat up to rounding. Without access to the next fresh source symbol a predictor pays >=1130.933 mnat/read in hidden case. Gap 237.921 mnat applies to bounded-logit Lipschitz fixed-depth dense attention asymptotically via resampling that single symbol and to sublogarithmic suffix observers via binomial mixing. Proof and assumptions in TURN.md. The dense attention obstruction also affects visible reads, whereas the short suffix obstruction is specific to hidden pops.
+
+## Causal source test
+
+influence.py runs/hid*.pt, runs/influence.txt, 4096 independent sequences. For random t from 1 to 15, resampling source[J_previous+1] at fixed original targets increases cross entropy by 499.64/492.64/499.67 mnat at 1500 (seeds 0/1/2), 592.15 and 625.44 at 3000/6000 (seed 0). Control replaces target's fresh-colour part with uniform. Prediction change scored against that control costs -0.09 to 0.86 mnat with SE 1.20 to 1.42, consistent with zero. This single-symbol dependence is precisely what bounded dense softmax loses asymptotically. Current budgets do achieve strong read sensitivity at n=16.
+
+## 32-item H200 grid completed · 2026-12-16
+
+Deck returned six logs and all 36 checkpoints in cluster/out/. The grid is closed. Do not repeat. cluster/out/L{2,4,6}_s{0,1}.txt from cluster/turn.py on 512 sequences gives lower estimates than the fresh test. Use evidence.py on cluster/out/hid_*.pt and cluster/out/vis_*.pt (runs/n32_hidden.txt, runs/n32_visible.txt, runs/n32_paired.txt) on 4096 fresh paired sequences. TURN.md has the table at 3k, 6k and 12k, two seeds.
+
+At 12k, visible all KL 0.13–1.10 mnat/read, hidden all 32.77/29.74, 11.70/12.65, 7.61/8.25 at L2/4/6. Hidden late 51.98/46.97, 18.06/19.85, 11.68/12.68. Optimal last eight 20.54. L6 paired advantage 8.86±.68 / 7.86±.68. L4 seed 1 inconclusive (.70±.68). Late gain on evidence beyond eight .260/.375, .736/.718, .818/.790 (SE .011–.013). Gains increase at every checkpoint for each layer count and seed. Rules out a strict last-eight strategy even in shallow networks. No evidence yet of a hard depth limit. influence.main(files,count=1024), runs/n32_influence.txt, fresh-item intervention costs 598–646 mnat, control 3.94–6.42 (SE ≈3.0). One marginal control deviation, shared sequences across all fits.
+
+## Next request and plan
+
+Read the two new messages from deck and requested three pods via OUTBOX.md. Self-contained cluster/turn_scale/README.md, command.sh, grid.py and frozen turn.py. Leave first-grid data and trainer intact. Shard ids 0,1,2 with SHARDS=3, four jobs per GPU. grid.py --list has 51 new fits (702,000 updates), partition(3) disjoint at 17 fits and 234,000 steps per pod. CPU --smoke --jobs 1 passed one two-step fit per group. No CUDA launcher test here. No second-grid results yet.
+
+When cluster/out/turn_scale/ arrives, use folder names as well as file names to distinguish schedules. Compare final hidden L2×36k, L4×18k, L6×12k with equal layer-updates and wide L2 vs L6 at similar parameter count. Add seed 2 to original and compare stack to FIFO under both cues. n=64 is a separate fit, compare 6k and 12k vs n=32 at 12k. evidence.py now prints paired late differences and adds the first 32 reads and a last-16 baseline at n=64. Plan and caveats in cluster/turn_scale/README.md. Pending science includes mechanistic probes of posterior location conditional on the prior, patching, genuine length extrapolation, multiple turns and internal vs leaf evidence from the original plan.
+
+## 2026-12-16 · follow-up on returned n=32 grid
+
+Rechecked inbox. This is the same 36 checkpoints evaluated above. Next test at final prediction on the six hidden 12k networks. Draw paired read histories independently conditional on source, last eight observed colours and decoy cues. Fit probes to differences of posterior address statistics on held-out pairs, and patch the three groups of residuals at the input to the final block (old, intervening seven, current). Use all eight combinations to allow for interactions. Test how early the evidence has reached the last eight positions by swapping them together at earlier layers. Hypothesis before results: deeper networks move the useful effect into the unchanged suffix earlier, whereas shallow networks read old positions later. Interventions localize information flow, not proof of the exact filter.
+
+relay.py bridge enumeration matches to 1.1e−16 on 256 binary cases. A 256-pair L6 seed 0 smoke test showed .992 last-block current-position share. Probe fit underpowered there, rerun with 4096 pairs across all six. Cached suffix recomputation checked against full block replay.
+
+relay.py --pairs 4096 cluster/out/hid*_12000.pt → runs/n32_relay.txt. Final-read gain L2 .243/.361, L4 .703/.685, L6 .804/.778. Final-block Shapley shares of Bayes-aligned output change directly via old positions .325/.653, .055/.037, .005/.021. L6 seed 1 sends .246 via other recent positions versus .006 seed 0. Mean address delta probe R² before last block .058/.057, .652/.646, .734/.778. Weak variance, modest full posterior. Next split current residual vs changed source lookups in final block and test untrained probes.
+
+routing.py cluster/out/hid*_12000.pt → runs/n32_routing.txt. Pre-final mean probe untrained R² −.072 to −.031. Last-block within-source read Shapley .610/.244, .874/.972, .962/.194 for L2/4/6. L6 seed 1 splits effect across residual (.408) and non-source read (.370). Test whether seed 1 does its source lookup one block earlier by patching the source-normalized read vector of the last eight queries, holding mass and other terms fixed. Paired effects treated as sufficiency tests, not additive.
+
+## 2026-12-16 · timing result
+
+timing.py cluster/out/hid*L[46]*_12000.pt (runs/n32_timing.txt, first 2048 pairs) swaps the source-normalized value alone at the eight recent queries. Bayes-aligned fractions of the model change from separately swapping penultimate / final blocks are .008/.960 at L6 seed 0, .678/.174 at L6 seed 1. L4 seeds .474/.880 and .039/.986. L6 seed 1 penultimate at intervening seven alone .346 vs current alone .303. Individual interventions can overlap. Evidence for older colours redirecting source lookup at different layers despite similar performance. Exploratory, reused examples, final read only. TURN.md includes methods and caveats. Next check seed 2 and repeat earlier in the read stream when the pending turn_scale grid comes back. No additional cluster request made.

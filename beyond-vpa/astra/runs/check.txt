@@ -1,0 +1,6 @@
+visible=False K=2 n=5 prefix/window cases=50976 max abs err=3.3e-16
+visible=True K=2 n=5 prefix/window cases=50976 max abs err=0
+paired sources, reads, token shifts, cue encoding OK
+CPU forward/backward and causal prefix OK for grid layers 2
+CPU forward/backward and causal prefix OK for grid layers 4
+CPU forward/backward and causal prefix OK for grid layers 6

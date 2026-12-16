@@ -1,0 +1,8 @@
+n k noise visible fifo (16, 4, 0.1, False, False) N 4096
+late restricted excess w0 323.114(2.641) w1 122.220(1.510) w2 78.717(1.321) w4 33.594(0.938) w8 4.035(0.276)
+runs/hid_stack_n16_d64_L3_s0_3000.pt all 42.524(0.722) late 65.518(1.249) late fraction of uniform gain recovered 0.8794
+  gain w0 0.833(0.003) w1 0.543(0.005) w2 0.516(0.007) w4 0.407(0.012) w8 0.193(0.034)
+  late KL(q||q_flip) 8.426(0.173)
+runs/hid_stack_n16_d64_L3_s0_6000.pt all 19.030(0.420) late 31.221(0.763) late fraction of uniform gain recovered 0.9425
+  gain w0 0.910(0.002) w1 0.749(0.004) w2 0.707(0.006) w4 0.610(0.010) w8 0.396(0.031)
+  late KL(q||q_flip) 3.272(0.089)

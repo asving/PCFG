@@ -1,0 +1,15 @@
+n k noise visible fifo (16, 4, 0.1, False, False) N 4096
+late restricted excess w0 323.114(2.641) w1 122.220(1.510) w2 78.717(1.321) w4 33.594(0.938) w8 4.035(0.276)
+runs/hid_stack_n16_d64_L3_s0_1500.pt all 86.768(1.035) late 129.433(1.722) late fraction of uniform gain recovered 0.7617
+  gain w0 0.650(0.003) w1 0.075(0.003) w2 0.085(0.005) w4 0.047(0.011) w8 0.016(0.037)
+  late KL(q||q_flip) 4.273(0.046)
+runs/hid_stack_n16_d64_L3_s1_1500.pt all 86.146(0.982) late 129.745(1.673) late fraction of uniform gain recovered 0.7611
+  gain w0 0.647(0.003) w1 0.094(0.003) w2 0.099(0.005) w4 0.058(0.010) w8 0.011(0.036)
+  late KL(q||q_flip) 3.509(0.047)
+runs/hid_stack_n16_d64_L3_s2_1500.pt all 84.630(0.923) late 129.184(1.596) late fraction of uniform gain recovered 0.7622
+  gain w0 0.625(0.003) w1 0.106(0.003) w2 0.109(0.005) w4 0.072(0.010) w8 0.005(0.035)
+  late KL(q||q_flip) 5.970(0.070)
+n k noise visible fifo (16, 4, 0.1, True, False) N 4096
+runs/vis_stack_n16_d64_L3_s0_1500.pt all 0.476(0.100) late 0.803(0.200) late fraction of uniform gain recovered 0.9992
+runs/vis_stack_n16_d64_L3_s1_1500.pt all 2.859(0.324) late 5.555(0.649) late fraction of uniform gain recovered 0.9946
+runs/vis_stack_n16_d64_L3_s2_1500.pt all 0.402(0.068) late 0.668(0.136) late fraction of uniform gain recovered 0.9994

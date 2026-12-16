@@ -1,0 +1,8 @@
+K=4 noise=0.1 asymptotic mnat/read, window entropy >= 1130.933
+action + emission entropy 1041.928, gap >= 89.006
+block 1 Bayes entropy <= 1041.928, gap >= 89.006
+block 2 Bayes entropy <= 970.431, gap >= 160.502
+block 3 Bayes entropy <= 935.322, gap >= 195.611
+block 4 Bayes entropy <= 915.073, gap >= 215.860
+block 5 Bayes entropy <= 902.041, gap >= 228.892
+block 6 Bayes entropy <= 893.012, gap >= 237.921

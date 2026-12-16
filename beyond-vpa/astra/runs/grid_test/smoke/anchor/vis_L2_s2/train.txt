@@ -1,0 +1,9 @@
+vis_stack_n32_d128_L2_s2 {'design': False, 'fifo': False, 'noise': 0.1, 'lr': 0.001, 'cue': 'vis', 'device': 'cpu', 'out': '../../runs/grid_test/smoke/anchor/vis_L2_s2', 'save': [1], 'n': 32, 'k': 4, 'd': 128, 'layers': 2, 'heads': 4, 'batch': 4, 'steps': 2, 'every': 1, 'eval_seqs': 8, 'seed': 2}
+read range  sites  E[max p(J)]      uniform      mode         0         1         2         4         8    no_src
+ 0-31        256      1.000         1037.51      0.00      0.00      0.00      0.00      0.00      0.00    638.48
+ 0-15        128      1.000         1037.51      0.00      0.00      0.00      0.00      0.00      0.00    710.93
+16-31        128      1.000         1037.51      0.00      0.00      0.00      0.00      0.00      0.00    566.02
+step  mnat/read   first_half  last_half    last_quarter   seconds
+    0    1034.55     1089.39     979.71         956.48       0.0
+    1     934.11      964.84     903.39         878.54       0.0
+    2     920.59      944.82     896.36         863.69       0.0

@@ -1,0 +1,1 @@
+set -eu; mkdir -p out; for seed in 0 1; do for layers in 4 2 6; do python -u turn.py --device cuda --n 32 --d 128 --layers "$layers" --batch 64 --lr .001 --steps 12000 --every 500 --save 3000 6000 --seed "$seed" --out out > "out/L${layers}_s${seed}.txt" 2>&1; done; done

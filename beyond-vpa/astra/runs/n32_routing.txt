@@ -1,0 +1,13 @@
+n k noise fifo suffix (32, 4, 0.1, False, 8) N 4096
+cluster/out/hid_stack_n32_d128_L2_s0_12000.pt init R2 mean/variance/posterior [-0.042 -0.018 -0.041]
+  shares residual 0.020(0.005) source 0.610(0.033) mass 0.193(0.022) other 0.178(0.024) source_only 0.612(0.033)
+cluster/out/hid_stack_n32_d128_L2_s1_12000.pt init R2 mean/variance/posterior [-0.034 -0.027 -0.037]
+  shares residual 0.023(0.004) source 0.244(0.022) mass 0.656(0.022) other 0.076(0.014) source_only 0.245(0.022)
+cluster/out/hid_stack_n32_d128_L4_s0_12000.pt init R2 mean/variance/posterior [-0.044 -0.026 -0.05 ]
+  shares residual 0.107(0.005) source 0.874(0.008) mass 0.026(0.004) other -0.007(0.004) source_only 0.875(0.008)
+cluster/out/hid_stack_n32_d128_L4_s1_12000.pt init R2 mean/variance/posterior [-0.031 -0.043 -0.052]
+  shares residual 0.014(0.002) source 0.972(0.006) mass 0.006(0.004) other 0.007(0.004) source_only 0.973(0.006)
+cluster/out/hid_stack_n32_d128_L6_s0_12000.pt init R2 mean/variance/posterior [-0.06  -0.031 -0.056]
+  shares residual 0.033(0.002) source 0.962(0.002) mass 0.004(0.001) other 0.001(0.001) source_only 0.962(0.002)
+cluster/out/hid_stack_n32_d128_L6_s1_12000.pt init R2 mean/variance/posterior [-0.072 -0.055 -0.061]
+  shares residual 0.408(0.009) source 0.194(0.009) mass 0.028(0.004) other 0.370(0.011) source_only 0.160(0.009)

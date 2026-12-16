@@ -1,0 +1,20 @@
+n k noise visible fifo (32, 4, 0.1, False, False) N 4096
+late restricted excess w0 390.640(2.111) w1 173.465(1.482) w2 127.025(1.414) w4 70.313(1.187) w8 20.541(0.710)
+cluster/out/hid_stack_n32_d128_L2_s0_12000.pt all 32.774(0.579) late 51.982(1.035) late fraction of uniform gain recovered 0.9042
+  gain w0 0.880(0.002) w1 0.695(0.004) w2 0.592(0.005) w4 0.467(0.006) w8 0.260(0.012)
+  paired late KL net minus restricted w8 31.441(0.825)
+cluster/out/hid_stack_n32_d128_L2_s1_12000.pt all 29.737(0.538) late 46.973(0.944) late fraction of uniform gain recovered 0.9134
+  gain w0 0.892(0.002) w1 0.725(0.004) w2 0.643(0.004) w4 0.555(0.006) w8 0.375(0.013)
+  paired late KL net minus restricted w8 26.432(0.795)
+cluster/out/hid_stack_n32_d128_L4_s0_12000.pt all 11.696(0.324) late 18.063(0.574) late fraction of uniform gain recovered 0.9667
+  gain w0 0.958(0.001) w1 0.893(0.003) w2 0.860(0.003) w4 0.815(0.005) w8 0.736(0.012)
+  paired late KL net minus restricted w8 -2.478(0.732)
+cluster/out/hid_stack_n32_d128_L4_s1_12000.pt all 12.647(0.308) late 19.846(0.558) late fraction of uniform gain recovered 0.9634
+  gain w0 0.955(0.001) w1 0.883(0.003) w2 0.849(0.003) w4 0.808(0.005) w8 0.718(0.012)
+  paired late KL net minus restricted w8 -0.695(0.684)
+cluster/out/hid_stack_n32_d128_L6_s0_12000.pt all 7.614(0.230) late 11.680(0.422) late fraction of uniform gain recovered 0.9785
+  gain w0 0.972(0.001) w1 0.929(0.002) w2 0.911(0.003) w4 0.884(0.004) w8 0.818(0.011)
+  paired late KL net minus restricted w8 -8.861(0.683)
+cluster/out/hid_stack_n32_d128_L6_s1_12000.pt all 8.253(0.243) late 12.680(0.447) late fraction of uniform gain recovered 0.9766
+  gain w0 0.972(0.001) w1 0.928(0.002) w2 0.906(0.003) w4 0.869(0.005) w8 0.790(0.011)
+  paired late KL net minus restricted w8 -7.860(0.677)

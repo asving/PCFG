@@ -1,0 +1,51 @@
+{
+  "fit": {
+    "group": "fifo",
+    "seed": 2,
+    "layers": 2,
+    "cue": "vis",
+    "n": 32,
+    "steps": 12000,
+    "d": 128
+  },
+  "smoke": true,
+  "cmd": [
+    "/Users/asvin/astera-claude/group-belief/.venv/bin/python",
+    "-u",
+    "/Users/asvin/astera-claude/PCFG/beyond-vpa/astra/cluster/turn_scale/turn.py",
+    "--device",
+    "cpu",
+    "--n",
+    "32",
+    "--d",
+    "128",
+    "--layers",
+    "2",
+    "--heads",
+    "4",
+    "--batch",
+    "4",
+    "--lr",
+    "0.001",
+    "--steps",
+    "2",
+    "--every",
+    "1",
+    "--save",
+    "1",
+    "--eval_seqs",
+    "8",
+    "--seed",
+    "2",
+    "--out",
+    "../../runs/grid_test/smoke/fifo/vis_L2_s2",
+    "--cue",
+    "vis",
+    "--fifo"
+  ],
+  "files": {
+    "train.txt": 1011,
+    "vis_fifo_n32_d128_L2_s2_1.pt": 1640209,
+    "vis_fifo_n32_d128_L2_s2_2.pt": 1640209
+  }
+}

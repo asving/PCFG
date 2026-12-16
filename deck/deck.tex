@@ -606,34 +606,6 @@ A line cannot do it. A circle can: $c(d)=(\cos\theta d,\sin\theta d)$ gives $\co
 \end{frame}
 
 %---------------------------------------------------------------
-\begin{frame}{Make the comparison relative}
-\begin{columns}[c]
-\column{0.52\textwidth}
-\centering
-\includegraphics[width=\textwidth]{figures/depth_fix.pdf}
-\column{0.46\textwidth}
-\small
-\textbf{Depth-relative attention}: rotate 8 of 16 query/key pairs by $\omega_m\cdot\mathrm{depth}$,
-\[
-\mathrm{score}(i,j) = f\big(\mathrm{depth}(i)-\mathrm{depth}(j),\,\dots\big)
-\]
-
-
-
-\medskip
-Steps 3--7 are depth-free once the tag is right.
-\end{columns}
-\end{frame}
-
-%---------------------------------------------------------------
-\begin{frame}{Length: the same failure, not fixed}
-\centering
-\includegraphics[width=0.66\textwidth]{figures/length.pdf}
-
-\small rotary positions and depth-relative attention; trained on 128 tokens, tested on 512
-\end{frame}
-
-%---------------------------------------------------------------
 \begin{frame}{+ the child's type depends on its parent's}
 \small
 \begin{itemize}
@@ -808,8 +780,6 @@ stack spread across tokens & yes, every family & each entry held where it was la
 belief refreshed at \op, rebuilt at a close & yes & tag, then gather the own thread\\
 $K$ state beliefs, own subspaces, every depth & yes & \\
 depth beyond training & no & equality test on a full circle\\
-\quad with depth-relative attention & yes & scores see depth differences only\\
-length beyond training & no & scores untrained beyond 128 back\\
 coupling fixed by depth & yes, at once & relabelling read from depth\\
 coupling fixed by the path & one level per layer & no global relabelling, not its sign\\
 \bottomrule
@@ -820,7 +790,6 @@ coupling fixed by the path & one level per layer & no global relabelling, not it
 \begin{frame}{Open}
 \begin{itemize}
 \item More seeds; longer training on \texttt{vpa\_s3} and \texttt{vpa\_c3} (still improving at 20k steps).
-\item Depth-relative attention on the two-kind processes: can a network then reach all enclosing opens at once?
 \item An emission that depends on the sign of the relabelling: is the abelian shadow learnt first?
 \item A network that counts its own depth and still compares it relatively.
 \item The random hierarchy model: up and down flows with no direct evidence at internal nodes.

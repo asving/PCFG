@@ -839,6 +839,15 @@ Tom Quantum shows that a group inside the monoid, even a non-solvable one, is no
 
 The second row of each pair is the one shared probe applied at p_l, so it says the entry is there to be read at that token; the patching results say that at a close the network rebuilds it from the parent's own tokens rather than copying it from p. The 2- and 3-layer one-type networks read level 1 at t with R² 0.51 and 0.42: a trace of the last parent tokens, as in the ancestors probe above.
 
+**Does the parent stay in its own type's plane during a child of another type?** (`stack_split_types.py`, typed-opens network, 16 December). At the child's tokens, a probe fitted for the parent's Mess3 state under its own type gives, held out:
+
+| child tokens read | 0–1 | 2–4 | 5+ |
+|---|---|---|---|
+| child of the same type | 0.28 | 0.07 | 0.00 |
+| child of a different type | 0.39 | 0.19 | 0.09 |
+
+Read at the parent's last token, the same quantity gives 0.94. So no: the parent's state fades within a few child tokens whatever the child's type, only a little more slowly when the types differ. A probe for the parent's whole joint belief (type and state) keeps R² 0.3–0.4 throughout the child; that part is the parent's type, which the open token names.
+
 The `.json` logs of these four runs were truncated when copied off the pod; their training history stops at step 11,000. Checkpoints and the validation outputs are complete.
 
 ## Not yet done

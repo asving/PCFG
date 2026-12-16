@@ -26,6 +26,9 @@ for name in ["typed", "hidden"]:
     p[3 * j:3 * j + 3] = [255, 255, 255]
     pal.putpalette(p)
     q = [im.quantize(palette=pal, dither=Image.Dither.NONE) for im in ims]
+    for im in q:                                                # near-white entries -> white
+        p = im.getpalette()
+        im.putpalette([255 if all(c >= 248 for c in p[i - i % 3:i - i % 3 + 3]) else v for i, v in enumerate(p)])
     q[0].save(f"{B}/movie_{name}.gif", save_all=True, append_images=q[1:], duration=[1500] + [700] * (len(q) - 2) + [2500], loop=0)
 
 # 2. the marked build

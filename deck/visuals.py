@@ -302,6 +302,84 @@ def more():
     save(fig, "observers")
 
 
+def nonergodic(run="runs/night_d128_L4_T128_s1"):
+    """Hidden types: the joint belief over (type, state), drawn as in Simplex's nonergodic-composition picture: a big
+    triangle of type posteriors with each type's state fractal at its corner, scaled by that type's weight."""
+    args, proc, model = network(run)
+    T, K, S = args["T"], proc.K, proc.S
+
+    def feats(n, seed):
+        st = algorithm.run(proc, proc.sample(n, T, np.random.default_rng(seed))[0])
+        X, P = [], []
+        for a in range(0, n, 128):
+            x = torch.from_numpy(st["read"][a:a + 128])
+            X.append(trace(model, x, want_attn=False)[1][-1].double().numpy())
+            with torch.no_grad():
+                P.append(torch.softmax(model(x).double(), -1).numpy())
+        return st, np.concatenate(X).reshape(n * T, -1), np.concatenate(P).reshape(n * T, -1)
+    fit, X, _ = feats(768, 2026)
+    show, Z, Pn = feats(1024, 7)
+    J = fit["state"] * fit["w"][..., None]                   # joint belief over (type, state)
+    Y = J.reshape(len(X), -1)
+    mx, my = X.mean(0), Y.mean(0)
+    W = np.linalg.solve((X - mx).T @ (X - mx) + 1e-4 * len(X) * np.eye(X.shape[1]), (X - mx).T @ (Y - my))
+    ex = (show["state"] * show["w"][..., None]).reshape(-1, K, S)
+    rd = np.clip(((Z - mx) @ W + my).reshape(-1, K, S), 0, None)
+    big = np.array([[0, 0], [1, 0], [0.5, SQ]]) * 3.0
+    small = 0.8
+
+    def place(Jb):
+        w = Jb.sum(-1)
+        w = w / np.maximum(w.sum(-1, keepdims=True), 1e-9)
+        eta = Jb / np.maximum(Jb.sum(-1, keepdims=True), 1e-9)
+        off = (eta @ CORNERS - CORNERS.mean(0)) * small
+        return (w[..., None] * (big[None] + off)).sum(1), w
+
+    cols = np.array([matplotlib.colors.to_rgb(c) for c in TYPE_COL])
+    fig, axs = plt.subplots(1, 2, figsize=(10.5, 4.6), gridspec_kw={"width_ratios": [1, 0.8]})
+    keep = np.random.default_rng(0).permutation(len(ex))[:60000]
+    for ax, Jb, title in [(axs[0], ex, "exact joint belief (type, state)")]:
+        xy, w = place(Jb[keep])
+        ax.scatter(xy[:, 0], xy[:, 1], s=0.3, c=np.clip(w @ cols, 0, 1), lw=0, alpha=0.6, rasterized=True)
+        ax.add_patch(plt.Polygon(big, closed=True, fill=False, ec="#d9d8d0", lw=0.8, ls="--"))
+        for k in range(K):
+            ax.add_patch(plt.Polygon(big[k] + (CORNERS - CORNERS.mean(0)) * small, closed=True, fill=False,
+                                     ec=TYPE_COL[k], lw=0.9, alpha=0.6))
+        for k, lab in enumerate(["type )", "type ]", "type }"]):
+            ax.text(*(big[k] + [[-0.1, -0.5], [0.1, -0.5], [0, 0.55]][k]), lab, ha="center", fontsize=13, color=TYPE_COL[k])
+        ax.set_title(title, fontsize=14), ax.set_aspect("equal"), ax.axis("off")
+        ax.set_xlim(-0.6, 3.6), ax.set_ylim(-0.7, 3 * SQ + 0.8)
+    # the close token's probabilities: a read-out of the type posterior
+    dep = show["depth"].reshape(-1)
+    m = dep >= 1
+    pc = Pn[:, proc.CLOSE0:proc.VOCAB]
+    pc = pc / pc.sum(-1, keepdims=True)
+    wx = show["w"].reshape(-1, K)
+    sel = np.flatnonzero(m)[:20000]
+    for k in range(K):
+        axs[1].scatter(wx[sel, k], pc[sel, k], s=1, color=TYPE_COL[k], alpha=0.25, lw=0, rasterized=True)
+    axs[1].plot([0, 1], [0, 1], color=MUTED, lw=0.8)
+    axs[1].set_xlabel("exact P(bracket is type k)"), axs[1].set_ylabel("network: P(close $k$) / P(any close)")
+    axs[1].set_aspect("equal"), axs[1].set_xlim(0, 1), axs[1].set_ylim(0, 1)
+    r = np.corrcoef(wx[m].ravel(), pc[m].ravel())[0, 1]
+    print("close-token share vs type posterior: corr", round(float(r), 4), "positions", int(m.sum()))
+    fig.subplots_adjust(wspace=0.15)
+    save(fig, "nonergodic")
+
+
+def dieout():
+    """Typed opens: the parent's Mess3 state read at the child's tokens (stack_split_types.py, README 16 December)."""
+    fig, ax = plt.subplots(figsize=(5.4, 3.6))
+    x = [0, 1, 2]
+    ax.plot(x, [0.28, 0.07, 0.00], "-o", color=INK, lw=2, label="child of the same type")
+    ax.plot(x, [0.39, 0.19, 0.09], "-o", color=TYPE_COL[1], lw=2, label="child of another type")
+    ax.axhline(0.94, color=MUTED, ls="--", lw=1.2)
+    ax.text(2, 0.89, "read at the parent's last token: 0.94", ha="right", va="top", fontsize=12, color=MUTED)
+    ax.set_xticks(x, ["0–1", "2–4", "5+"]), ax.set_xlabel("child tokens read"), ax.set_ylabel("parent's state, $R^2$")
+    ax.set_ylim(-0.03, 1.0), ax.legend(frameon=False, fontsize=12, loc="center right")
+    save(fig, "dieout")
+
+
 if __name__ == "__main__":
     what = sys.argv[1:] or ["fractals", "arcs", "bars", "more"]
     for w in what:

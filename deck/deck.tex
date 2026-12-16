@@ -24,7 +24,7 @@
 \title{Beliefs factored across tokens}
 \subtitle{A transformer on a visibly pushdown process}
 \author{Asvin G.\ and Claude}
-\date{December 2026 \quad (draft 2)}
+\date{December 2026 \quad (draft 4)}
 
 \usepackage{animate}
 \begin{document}
@@ -33,7 +33,7 @@
 \titlepage
 \end{frame}
 
-%===============================================================
+%---------------------------------------------------------------
 \begin{frame}{A probabilistic context-free grammar}
 \textbf{PCFG} $G=(N,\Sigma,R,S,P)$: nonterminals $N$, tokens $\Sigma$, start $S\in N$, rules $A\to\alpha$ with $\alpha\in(N\cup\Sigma)^*$, and
 \[
@@ -132,7 +132,7 @@ In the example: $\texttt\#\in\Sigma_{\rm call}$, \ $\texttt a,\texttt b\in\Sigma
 \vspace{5mm}
 \textbf{Consequences.}
 \begin{itemize}
-\item Stack height after $x_{\le t}$ $=\#$calls $-$ \#returns: read off the tokens.
+\item The stack height $D(t)=\#$calls $-$ \#returns in $x_{\le t}$ is read off the tokens: the \emph{depth}.
 \item Only the \emph{contents} of the stack are hidden.
 \item If a child's nonterminal does not depend on its parent's, the posterior is a product over levels,
 \[
@@ -194,6 +194,27 @@ A stack of beliefs has no fixed number of factors.
 \end{frame}
 
 %---------------------------------------------------------------
+\begin{frame}{The answer: only the active belief, and attention to go back}
+\centering
+\begin{tikzpicture}[x=7mm, y=4mm]
+\foreach \t/\c [count=\i] in {A/tA,B/tA,\#/tB,C/tB,A/tB,\#/tC,B/tC,C/tC,)/tB,A/tB,B/tB,)/tA,C/tA} {
+  \draw[black!25] (\i,0) rectangle ++(0.8,7);
+  \fill[\c!45] (\i,2.6) rectangle ++(0.8,1.8);
+  \node[font=\ttfamily\small] at (\i+0.4,-0.8) {\t};}
+\draw[-{Stealth}, tB, thick] (9.4,7.2) to[bend right=35] (5.4,7.2);
+\draw[-{Stealth}, tB, thick] (9.4,7.2) to[bend right=40] (4.4,7.2);
+\draw[-{Stealth}, tA, thick] (12.4,7.2) to[bend right=30] (2.4,7.2);
+\draw[-{Stealth}, tA, thick] (12.4,7.2) to[bend right=32] (1.4,7.2);
+\node[font=\scriptsize, align=center] at (7,-2.3) {each token's residual holds one belief: its own bracket's};
+\end{tikzpicture}
+
+\vspace{4mm}
+\raggedright\small
+The stack is factored over the tokens: entry $\ell$ lives at the token where it was last on top.
+At a close, attention reaches back to the parent's tokens and the parent continues from there.
+\end{frame}
+
+%---------------------------------------------------------------
 \begin{frame}{A family of visibly pushdown processes}
 \centering
 \begin{tikzpicture}[x=6.5mm]
@@ -222,7 +243,7 @@ $p_o=0.10$, $p_c=0.12$, depth $\le 8$, $T=128$; the root $R_{k,s}$ never closes.
 First $K=1$; then one element at a time.
 \end{frame}
 
-%===============================================================
+%---------------------------------------------------------------
 \begin{frame}{The simplest: one type}
 \small
 $K=1$. Tokens \texttt{A B C}, \op, \texttt{)}. Every bracket runs the same Mess3, from the stationary state.
@@ -296,7 +317,10 @@ The stack at $t$ is one belief subspace, read at $D+1$ tokens.
 %---------------------------------------------------------------
 \begin{frame}{How the stack is spread: the algorithm}
 \small
-\textbf{Thread} of a bracket: the tokens directly inside it. Three operations, one attention head each:
+\textbf{Depth} $D(i)$: opens $-$ closes up to $i$ (the stack height). \ \textbf{Tag} of $i$: the position of the \op\ that opened the bracket $i$ is in, $\ \max\{j\le i:\ x_j=\op,\ D(j)=D(i)\}$. \ \textbf{Thread}: the tokens directly inside a bracket, i.e.\ sharing a tag.
+
+\medskip
+Three operations, one attention head each:
 
 \medskip
 \centering
@@ -408,7 +432,7 @@ parent's state & 0.00 & 0.08 & 0.15 & 0.20 & 0.21\\
 \small one head (block 4, head 3), one held-out sequence; orange: the reading bracket's own tokens
 \end{frame}
 
-%===============================================================
+%---------------------------------------------------------------
 \begin{frame}{+ the open names the type}
 \centering
 \animategraphics[autoplay,loop,controls,width=\textwidth]{2}{movie_typed/f-}{0}{45}
@@ -427,21 +451,73 @@ $K=3$: open tokens \texttt{( [ \{}. \quad Algorithm: \ $2'$ the type is the toke
 \end{frame}
 
 %---------------------------------------------------------------
-\begin{frame}{+ the type is hidden}
+\begin{frame}{Unused beliefs die out}
+\begin{columns}[c]
+\column{0.55\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/dieout.pdf}
+\column{0.43\textwidth}
+\small
+During a child, the parent's state fades from the child's tokens within a few tokens, even when the child's type uses a different plane and keeping it would cost nothing.
+
+\medskip
+Beliefs are held transiently, where they are needed.
+\end{columns}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Rebuilt at the close, not carried}
+\begin{columns}[c]
+\column{0.55\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/rebuilt.pdf}
+
+\scriptsize probes at positions inside a bracket, last block
+\column{0.43\textwidth}
+\small
+Inside a child, the parent is gone.
+
+\medskip
+After the close, patching: 0.79 of the effect from the parent's earlier tokens, 0.18 from its last token.
+\end{columns}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{One subspace at every depth}
+\begin{columns}[c]
+\column{0.55\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/subspace.pdf}
+\column{0.43\textwidth}
+\small
+Overlap of the belief subspaces fitted at two depths: 0.95--1.00.
+
+\medskip
+At two types: Mess3 0.81, clock 0.44, Tom Quantum 0.13.
+\end{columns}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{+ the type is revealed by the content, not the open}
+\small
+One open \op\ for every type; the close names the type. Inside a bracket the type is learnt from its tokens: a \emph{non-ergodic} mixture of $K$ Mess3s.
+
+\medskip
+\centering
+\includegraphics[height=0.58\textheight]{figures/nonergodic.pdf}
+
+\raggedright\small
+\scriptsize left: each type's fractal at its corner, weighted by the type posterior; right: the network's close tokens read out the type posterior (corr.\ 0.987)
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Hidden types, token by token}
 \centering
 \vspace{-2mm}
 \animategraphics[autoplay,loop,controls,height=0.68\textheight]{2}{movie_hidden/f-}{0}{45}
 
 \raggedright\small
-One open \op; the close names the type. Each bracket: a state belief under every type, and a type posterior (bars).
-\end{frame}
-
-%---------------------------------------------------------------
-\begin{frame}{Hidden types: the network against shortcuts}
-\centering
-\includegraphics[width=0.72\textwidth]{figures/shortcuts.pdf}
-
-\small also clock 1.8, fern 4.6, Tom Quantum 4.7 mnat/token
+Each bracket: a state belief under every type, and a type posterior (bars). At a close the parent's column returns.
 \end{frame}
 
 %---------------------------------------------------------------
@@ -450,6 +526,14 @@ One open \op; the close names the type. Each bracket: a state belief under every
 \includegraphics[height=0.78\textheight]{figures/fractal_hidden.pdf}
 
 \small two types' belief planes overlap 0.12--0.16 (untrained: 0.93--0.98)
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Hidden types: the network against shortcuts}
+\centering
+\includegraphics[width=0.72\textwidth]{figures/shortcuts.pdf}
+
+\small also clock 1.8, fern 4.6, Tom Quantum 4.7 mnat/token
 \end{frame}
 
 %---------------------------------------------------------------
@@ -471,7 +555,94 @@ Training order: filtering inside a bracket is learnt before resuming after a clo
 \end{columns}
 \end{frame}
 
-%===============================================================
+%---------------------------------------------------------------
+\begin{frame}{Refreshed at every open, restored at every close (hidden types)}
+\centering
+\includegraphics[width=\textwidth]{figures/events.pdf}
+
+\vspace{3mm}
+\small Change the root's tokens, or a closed bracket's: the prediction moves by 0.1 mnat where the exact one does not.
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Depth beyond training}
+\begin{columns}[c]
+\column{0.55\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/depth_ood.pdf}
+\column{0.43\textwidth}
+\small
+Trained with depth $\le 8$; tested with the cap lifted.
+
+\medskip
+Tag $R^2$ at depth 7, 9, 11: \ 0.81, 0.16, $-0.87$. State: 0.92, 0.85, 0.78.
+
+\medskip
+Step 2, the tag, breaks first.
+\end{columns}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Step 2 is an equality test}
+\[
+\mathrm{tag}(i)=\max\{\,j\le i:\ x_j=\op,\ \ \mathrm{depth}(j)=\mathrm{depth}(i)\,\}
+\]
+An attention score is bilinear: $\ \mathrm{score}(i,j)=\langle Q\,c(\mathrm{depth}\,i),\ K\,c(\mathrm{depth}\,j)\rangle$.
+
+\medskip
+Need $\langle Qc(a),Kc(b)\rangle$ maximal exactly at $a=b$.
+
+\vspace{3mm}
+A line cannot do it. A circle can: $c(d)=(\cos\theta d,\sin\theta d)$ gives $\cos\theta(a-b)$, for depths $<2\pi/\theta$.
+
+\vspace{4mm}
+\centering
+\begin{tikzpicture}
+\draw[black!30] (0,0) circle (1);
+\foreach \d in {0,...,8} {\fill ({cos(40*\d-90)},{sin(40*\d-90)}) circle (1.6pt); \node[font=\scriptsize] at ({1.25*cos(40*\d-90)},{1.25*sin(40*\d-90)}) {\d};}
+\node[font=\small, right] at (1.7,0) {$\theta\approx 40^\circ$: nine trained depths fill the circle};
+\end{tikzpicture}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{The network's code is that circle}
+\centering
+\includegraphics[width=0.78\textwidth]{figures/angle.pdf}
+
+
+
+\medskip
+\small Unseen depths share one angle (also in clock, Tom Quantum, and with depth as input).
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Make the comparison relative}
+\begin{columns}[c]
+\column{0.52\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/depth_fix.pdf}
+\column{0.46\textwidth}
+\small
+\textbf{Depth-relative attention}: rotate 8 of 16 query/key pairs by $\omega_m\cdot\mathrm{depth}$,
+\[
+\mathrm{score}(i,j) = f\big(\mathrm{depth}(i)-\mathrm{depth}(j),\,\dots\big)
+\]
+
+
+
+\medskip
+Steps 3--7 are depth-free once the tag is right.
+\end{columns}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Length: the same failure, not fixed}
+\centering
+\includegraphics[width=0.66\textwidth]{figures/length.pdf}
+
+\small rotary positions and depth-relative attention; trained on 128 tokens, tested on 512
+\end{frame}
+
 %---------------------------------------------------------------
 \begin{frame}{+ the child's type depends on its parent's}
 \small
@@ -586,48 +757,6 @@ The commuting control is no easier.
 \small linear readout of the relabelling, depth $\ge 5$, last block; one kind (\texttt{vpa\_shift}): 1.00
 \end{frame}
 
-%===============================================================
-%---------------------------------------------------------------
-\begin{frame}{Refreshed at every open, restored at every close (hidden types)}
-\centering
-\includegraphics[width=\textwidth]{figures/events.pdf}
-
-\vspace{3mm}
-\small Change the root's tokens, or a closed bracket's: the prediction moves by 0.1 mnat where the exact one does not.
-\end{frame}
-
-%---------------------------------------------------------------
-\begin{frame}{Rebuilt at the close, not carried}
-\begin{columns}[c]
-\column{0.55\textwidth}
-\centering
-\includegraphics[width=\textwidth]{figures/rebuilt.pdf}
-
-\scriptsize probes at positions inside a bracket, last block
-\column{0.43\textwidth}
-\small
-Inside a child, the parent is gone.
-
-\medskip
-After the close, patching: 0.79 of the effect from the parent's earlier tokens, 0.18 from its last token.
-\end{columns}
-\end{frame}
-
-%---------------------------------------------------------------
-\begin{frame}{One subspace at every depth}
-\begin{columns}[c]
-\column{0.55\textwidth}
-\centering
-\includegraphics[width=\textwidth]{figures/subspace.pdf}
-\column{0.43\textwidth}
-\small
-Overlap of the belief subspaces fitted at two depths: 0.95--1.00.
-
-\medskip
-At two types: Mess3 0.81, clock 0.44, Tom Quantum 0.13.
-\end{columns}
-\end{frame}
-
 %---------------------------------------------------------------
 \begin{frame}{Width below the full stack}
 \centering
@@ -635,85 +764,6 @@ At two types: Mess3 0.81, clock 0.44, Tom Quantum 0.13.
 \end{frame}
 
 %---------------------------------------------------------------
-\begin{frame}{Depth beyond training}
-\begin{columns}[c]
-\column{0.55\textwidth}
-\centering
-\includegraphics[width=\textwidth]{figures/depth_ood.pdf}
-\column{0.43\textwidth}
-\small
-Trained with depth $\le 8$; tested with the cap lifted.
-
-\medskip
-Tag $R^2$ at depth 7, 9, 11: \ 0.81, 0.16, $-0.87$. State: 0.92, 0.85, 0.78.
-
-\medskip
-Step 2, the tag, breaks first.
-\end{columns}
-\end{frame}
-
-%---------------------------------------------------------------
-\begin{frame}{Step 2 is an equality test}
-\[
-\mathrm{tag}(i)=\max\{\,j\le i:\ x_j=\op,\ \ \mathrm{depth}(j)=\mathrm{depth}(i)\,\}
-\]
-An attention score is bilinear: $\ \mathrm{score}(i,j)=\langle Q\,c(\mathrm{depth}\,i),\ K\,c(\mathrm{depth}\,j)\rangle$.
-
-\medskip
-Need $\langle Qc(a),Kc(b)\rangle$ maximal exactly at $a=b$.
-
-\vspace{3mm}
-A line cannot do it. A circle can: $c(d)=(\cos\theta d,\sin\theta d)$ gives $\cos\theta(a-b)$, for depths $<2\pi/\theta$.
-
-\vspace{4mm}
-\centering
-\begin{tikzpicture}
-\draw[black!30] (0,0) circle (1);
-\foreach \d in {0,...,8} {\fill ({cos(40*\d-90)},{sin(40*\d-90)}) circle (1.6pt); \node[font=\scriptsize] at ({1.25*cos(40*\d-90)},{1.25*sin(40*\d-90)}) {\d};}
-\node[font=\small, right] at (1.7,0) {$\theta\approx 40^\circ$: nine trained depths fill the circle};
-\end{tikzpicture}
-\end{frame}
-
-%---------------------------------------------------------------
-\begin{frame}{The network's code is that circle}
-\centering
-\includegraphics[width=0.78\textwidth]{figures/angle.pdf}
-
-
-
-\medskip
-\small Unseen depths share one angle (also in clock, Tom Quantum, and with depth as input).
-\end{frame}
-
-%---------------------------------------------------------------
-\begin{frame}{Make the comparison relative}
-\begin{columns}[c]
-\column{0.52\textwidth}
-\centering
-\includegraphics[width=\textwidth]{figures/depth_fix.pdf}
-\column{0.46\textwidth}
-\small
-\textbf{Depth-relative attention}: rotate 8 of 16 query/key pairs by $\omega_m\cdot\mathrm{depth}$,
-\[
-\mathrm{score}(i,j) = f\big(\mathrm{depth}(i)-\mathrm{depth}(j),\,\dots\big)
-\]
-
-
-
-\medskip
-Steps 3--7 are depth-free once the tag is right.
-\end{columns}
-\end{frame}
-
-%---------------------------------------------------------------
-\begin{frame}{Length: the same failure, not fixed}
-\centering
-\includegraphics[width=0.66\textwidth]{figures/length.pdf}
-
-\small rotary positions and depth-relative attention; trained on 128 tokens, tested on 512
-\end{frame}
-
-%===============================================================
 \begin{frame}{What visibly pushdown leaves out}
 \small
 \textbf{Unmarked boundaries.} Rules with no token at the split: $\ S\to NP\ VP,\quad E\to E+E \mid (E) \mid n$.

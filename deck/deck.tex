@@ -433,7 +433,13 @@ parent's state & 0.00 & 0.08 & 0.15 & 0.20 & 0.21\\
 \end{frame}
 
 %---------------------------------------------------------------
-\begin{frame}{+ the open names the type}
+\begin{frame}{+ the open names the type: $K=3$ Mess3s}
+\centering
+\includegraphics[height=0.8\textheight]{figures/fractal_typed.pdf}
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{Typed opens, token by token}
 \centering
 \animategraphics[autoplay,loop,controls,width=\textwidth]{2}{movie_typed/f-}{0}{45}
 
@@ -442,12 +448,6 @@ parent's state & 0.00 & 0.08 & 0.15 & 0.20 & 0.21\\
 $K=3$: open tokens \texttt{( [ \{}. \quad Algorithm: \ $2'$ the type is the token at the tag.
 
 \scriptsize ring: exact \quad dot: network (for a suspended bracket, read at the token where it is held)
-\end{frame}
-
-%---------------------------------------------------------------
-\begin{frame}{Typed opens: every type's fractal}
-\centering
-\includegraphics[height=0.8\textheight]{figures/fractal_typed.pdf}
 \end{frame}
 
 %---------------------------------------------------------------
@@ -493,21 +493,20 @@ After the close, patching: 0.79 of the effect from the parent's earlier tokens, 
 Overlap of the belief subspaces fitted at two depths: 0.95--1.00.
 
 \medskip
-At two types: Mess3 0.81, clock 0.44, Tom Quantum 0.13.
+A bracket's $K$ state beliefs (hidden types) sit in $K$ different planes: overlap 0.12--0.16 one block before the last (chance 0.02).
 \end{columns}
 \end{frame}
 
 %---------------------------------------------------------------
 \begin{frame}{+ the type is revealed by the content, not the open}
 \small
-One open \op\ for every type; the close names the type. Inside a bracket the type is learnt from its tokens: a \emph{non-ergodic} mixture of $K$ Mess3s.
+One open \op\ for every type; the close names the type. Inside a bracket the type is learnt from its tokens: a \emph{non-ergodic} mixture of Mess3s. Here $K=2$.
 
 \medskip
 \centering
-\includegraphics[height=0.58\textheight]{figures/nonergodic.pdf}
+\includegraphics[width=\textwidth]{figures/planes2.pdf}
 
-\raggedright\small
-\scriptsize left: each type's fractal at its corner, weighted by the type posterior; right: the network's close tokens read out the type posterior (corr.\ 0.987)
+\raggedright\scriptsize every token holds a state belief under each type, one plane per type; opacity $=$ P(that type)
 \end{frame}
 
 %---------------------------------------------------------------
@@ -526,14 +525,6 @@ Each bracket: a state belief under every type, and a type posterior (bars). At a
 \includegraphics[height=0.78\textheight]{figures/fractal_hidden.pdf}
 
 \small two types' belief planes overlap 0.12--0.16 (untrained: 0.93--0.98)
-\end{frame}
-
-%---------------------------------------------------------------
-\begin{frame}{Hidden types: the network against shortcuts}
-\centering
-\includegraphics[width=0.72\textwidth]{figures/shortcuts.pdf}
-
-\small also clock 1.8, fern 4.6, Tom Quantum 4.7 mnat/token
 \end{frame}
 
 %---------------------------------------------------------------
@@ -556,12 +547,11 @@ Training order: filtering inside a bracket is learnt before resuming after a clo
 \end{frame}
 
 %---------------------------------------------------------------
-\begin{frame}{Refreshed at every open, restored at every close (hidden types)}
+\begin{frame}{Refreshed at an open, restored at a close (hidden types)}
 \centering
-\includegraphics[width=\textwidth]{figures/events.pdf}
+\includegraphics[width=0.85\textwidth]{figures/events2.pdf}
 
-\vspace{3mm}
-\small Change the root's tokens, or a closed bracket's: the prediction moves by 0.1 mnat where the exact one does not.
+\small $k^*$: the parent's most likely type just before the child opened. Averaged over 127 opens and 120 closes.
 \end{frame}
 
 %---------------------------------------------------------------

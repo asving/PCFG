@@ -380,6 +380,205 @@ def dieout():
     save(fig, "dieout")
 
 
+def events2():
+    """Refresh and restore around an open and a close (hidden types; figures/data.json from the pilot analysis)."""
+    import json
+    D = json.load(open("figures/data.json"))
+    fig, axs = plt.subplots(1, 2, figsize=(9.5, 3.4), sharey=True)
+    for ax, key, tt, x0, lab0 in [(axs[0], "open_inside", "a child opens", -4, "#"), (axs[1], "close", "the child closes", -3, "close")]:
+        d = D[key]
+        xs = np.arange(x0, x0 + len(d["exact"]))
+        ax.axvspan(-0.45, 0.45, color="#efeee9")
+        ax.axhline(1 / 3, color=MUTED, lw=0.8, ls=":")
+        ax.plot(xs, d["exact"], color=INK, lw=2, label="exact")
+        imp = np.array([np.nan if v is None else v for v in d["implied"]], dtype=float)
+        ax.plot(xs, imp, "o", color=TYPE_COL[1], ms=6, label="network (its close-token probabilities)")
+        ax.set_title(tt, fontsize=14)
+        ax.set_xticks(xs, [lab0 if v == 0 else f"{v:+d}" for v in xs])
+        ax.set_xlabel("tokens from the event")
+        ax.set_ylim(0.2, 0.9)
+    axs[0].text(-4, 0.35, "prior 1/3", fontsize=11, color=MUTED)
+    axs[0].set_ylabel("P(active bracket is type $k^*$)")
+    axs[0].legend(loc="lower center", bbox_to_anchor=(1.05, 1.12), ncol=2, frameon=False, fontsize=12)
+    save(fig, "events2")
+
+
+def shortcuts2():
+    """Hidden types: the network against Bayes with one step removed (README 'Shortcuts'; all tokens)."""
+    rows = [("the child continues the parent's belief\n(no reset at an open)", 258.1),
+            ("brackets at one depth merged\n(depth tag only)", 46.2),
+            ("the type is never inferred", 46.1),
+            ("the parent is forgotten at a close", 18.7),
+            ("recent tokens, not the bracket's own", 2.1),
+            ("network (4 layers)", 1.2)]
+    fig, ax = plt.subplots(figsize=(8.2, 3.8))
+    y = np.arange(len(rows))[::-1]
+    for (n, v), yy in zip(rows, y):
+        net = n.startswith("network")
+        ax.barh(yy, v, color=TYPE_COL[1] if net else "#c9c8c0", height=0.62)
+        ax.text(v * 1.12, yy, f"{v:g}", va="center", fontsize=12, color=INK)
+    ax.set_yticks(y, [r[0] for r in rows], fontsize=12)
+    ax.get_yticklabels()[-1].set_fontweight("bold")
+    ax.set_xscale("log"), ax.set_xlim(0.8, 700)
+    ax.set_xlabel("excess loss over Bayes, mnat/token")
+    save(fig, "shortcuts2")
+
+
+
+def prism(run="runs/mess3_two_two_d128_L4_T128_s0"):
+    """K = 2 hidden types: the joint belief over (type, state) lives in a 5-simplex. The linear map sending vertex
+    (type k, state s) to (corner s of a triangle, height k) shows it as a prism: type 0's fractal on the floor,
+    type 1's on the roof, mixtures in between at height P(type 1). Exact and network (linear readout) side by side;
+    then the type posterior along single brackets, exact against the network's close-token probabilities."""
+    from mpl_toolkits.mplot3d import Axes3D  # noqa
+    args, proc, model = network(run)
+    T, K, S = args["T"], proc.K, proc.S
+
+    def feats(n, seed):
+        st = algorithm.run(proc, proc.sample(n, T, np.random.default_rng(seed))[0])
+        X, P = [], []
+        for a in range(0, n, 128):
+            x = torch.from_numpy(st["read"][a:a + 128])
+            X.append(trace(model, x, want_attn=False)[1][-1].double().numpy())
+            with torch.no_grad():
+                P.append(torch.softmax(model(x).double(), -1).numpy())
+        return st, np.concatenate(X).reshape(n * T, -1), np.concatenate(P).reshape(n, T, -1)
+    fit, X, _ = feats(768, 2026)
+    show, Z, Pn = feats(512, 7)
+    Y = (fit["state"] * fit["w"][..., None]).reshape(len(X), -1)
+    mx, my = X.mean(0), Y.mean(0)
+    W = np.linalg.solve((X - mx).T @ (X - mx) + 1e-4 * len(X) * np.eye(X.shape[1]), (X - mx).T @ (Y - my))
+    ex = (show["state"] * show["w"][..., None]).reshape(-1, K, S)
+    rd = ((Z - mx) @ W + my).reshape(-1, K, S)
+    print("joint readout R^2", round(r2_(ex.reshape(len(ex), -1), rd.reshape(len(rd), -1)), 3))
+    idx = show["index"].reshape(-1)
+    keep = np.flatnonzero(idx >= 1)
+    keep = np.random.default_rng(0).permutation(keep)[:40000]
+
+    def xyz(J):
+        J = np.clip(J, 0, None)
+        J = J / np.maximum(J.sum((-1, -2), keepdims=True), 1e-9)
+        xy = J.sum(1) @ CORNERS                 # sum over type of weight * corner of its state
+        return xy[:, 0], xy[:, 1], J[:, 1].sum(-1)
+    c0, c1 = np.array(matplotlib.colors.to_rgb(TYPE_COL[0])), np.array(matplotlib.colors.to_rgb(TYPE_COL[1]))
+    fig = plt.figure(figsize=(14, 5.2))
+    for i, (J, title) in enumerate([(ex, "exact"), (rd, "network")]):
+        ax = fig.add_subplot(1, 3, i + 1, projection="3d")
+        x, y, z = xyz(J[keep])
+        col = np.clip((1 - z)[:, None] * c0 + z[:, None] * c1, 0, 1)
+        ax.scatter(x, y, z, s=0.4, c=col, lw=0, alpha=0.5, depthshade=False, rasterized=True)
+        for h in (0, 1):
+            P_ = np.vstack([CORNERS, CORNERS[:1]])
+            ax.plot(P_[:, 0], P_[:, 1], h, color="#9a998f", lw=0.8)
+        for c in CORNERS:
+            ax.plot([c[0], c[0]], [c[1], c[1]], [0, 1], color="#c9c8c0", lw=0.6)
+        ax.view_init(elev=28, azim=-58)
+        ax.set_axis_off(), ax.set_title(title, fontsize=15)
+        ax.set_box_aspect((1, SQ, 0.95), zoom=1.25)
+        if i == 0:
+            ax.text(1.05, 0, 0, "type 1", color=TYPE_COL[0], fontsize=12)
+            ax.text(1.05, 0, 1, "type 2", color=TYPE_COL[1], fontsize=12)
+    # single brackets: type posterior, exact (line) against the network's close-token share (dots)
+    ax = fig.add_subplot(1, 3, 3)
+    pc = Pn[..., proc.CLOSE0:proc.VOCAB]
+    pc = pc[..., 1] / pc.sum(-1)
+    own, w, idx2 = show["own"], show["w"], show["index"]
+    shown = 0
+    for b in range(len(own)):
+        for o in np.unique(own[b]):
+            pos = np.flatnonzero((own[b] == o) & (idx2[b] >= 0))
+            if o < 1 or len(pos) < 14 or shown >= 6:
+                continue
+            pos = pos[:20]
+            col = TYPE_COL[1] if w[b, pos[-1], 1] > 0.5 else TYPE_COL[0]
+            ax.plot(idx2[b, pos], w[b, pos, 1], "-", color=col, lw=1.6, alpha=0.8)
+            ax.plot(idx2[b, pos], pc[b, pos], "o", color=col, ms=3.5, alpha=0.9)
+            shown += 1
+        if shown >= 6:
+            break
+    ax.plot([], [], "-", color=MUTED, label="exact P(type 2)"), ax.plot([], [], "o", color=MUTED, label="network: P(close 2) / P(any close)")
+    ax.set_xlabel("tokens read in the bracket"), ax.set_ylabel("P(type 2)"), ax.set_ylim(-0.03, 1.03)
+    ax.legend(frameon=False, fontsize=11, loc="lower center", bbox_to_anchor=(0.5, 1.0))
+    fig.subplots_adjust(wspace=0.05)
+    save(fig, "prism")
+
+
+def r2_(Y, P):
+    return float(1 - ((Y - P) ** 2).sum() / ((Y - Y.mean(0)) ** 2).sum())
+
+
+
+def planes2(run="runs/mess3_two_two_d128_L4_T128_s0"):
+    """K = 2 hidden types as two planes: every token holds a state belief under each type (one triangle per type),
+    drawn with opacity = P(that type). Top: exact. Bottom: network (states by linear readout; opacity from the
+    network's own close-token probabilities). Right: the type posterior along single brackets."""
+    args, proc, model = network(run)
+    T, K, S = args["T"], proc.K, proc.S
+
+    def feats(n, seed):
+        st = algorithm.run(proc, proc.sample(n, T, np.random.default_rng(seed))[0])
+        X, P = [], []
+        for a in range(0, n, 128):
+            x = torch.from_numpy(st["read"][a:a + 128])
+            X.append(trace(model, x, want_attn=False)[1][-1].double().numpy())
+            with torch.no_grad():
+                P.append(torch.softmax(model(x).double(), -1).numpy())
+        return st, np.concatenate(X).reshape(n * T, -1), np.concatenate(P).reshape(n, T, -1)
+    fit, X, _ = feats(768, 2026)
+    show, Z, Pn = feats(768, 7)
+    Y = fit["state"].reshape(len(X), -1)
+    mx, my = X.mean(0), Y.mean(0)
+    W = np.linalg.solve((X - mx).T @ (X - mx) + 1e-4 * len(X) * np.eye(X.shape[1]), (X - mx).T @ (Y - my))
+    ex = show["state"].reshape(-1, K, S)
+    rd = ((Z - mx) @ W + my).reshape(-1, K, S)
+    pc = Pn[..., proc.CLOSE0:proc.VOCAB]
+    w_net = (pc / pc.sum(-1, keepdims=True)).reshape(-1, K)
+    w_ex = show["w"].reshape(-1, K)
+    keep = np.flatnonzero(show["index"].reshape(-1) >= 1)
+    keep = np.random.default_rng(0).permutation(keep)[:60000]
+    fig = plt.figure(figsize=(14, 6.4))
+    gs = fig.add_gridspec(2, 3, width_ratios=[1, 1, 1.35], wspace=0.08, hspace=0.12)
+    for r, (st, w, lab) in enumerate([(ex, w_ex, "exact"), (rd, w_net, "network")]):
+        for k in range(K):
+            ax = fig.add_subplot(gs[r, k])
+            p = np.clip(st[keep, k], 0, None)
+            p = p / np.maximum(p.sum(-1, keepdims=True), 1e-9)
+            xy = p @ CORNERS
+            rgba = np.zeros((len(keep), 4))
+            rgba[:, :3] = matplotlib.colors.to_rgb(TYPE_COL[k])
+            rgba[:, 3] = np.clip(w[keep, k], 0, 1) ** 1.5 * 0.7
+            o = np.argsort(rgba[:, 3])
+            ax.scatter(xy[o, 0], xy[o, 1], s=0.8, c=rgba[o], lw=0, rasterized=True)
+            ax.add_patch(plt.Polygon(CORNERS, closed=True, fill=False, ec="#b9b8b0", lw=0.8))
+            ax.set_xlim(-0.03, 1.03), ax.set_ylim(-0.03, SQ + 0.03), ax.set_aspect("equal"), ax.axis("off")
+            if r == 0:
+                ax.set_title(f"state, if type {k + 1}", fontsize=14, color=TYPE_COL[k])
+            if k == 0:
+                ax.text(-0.08, SQ / 2, lab, rotation=90, ha="right", va="center", fontsize=14, color=MUTED)
+    ax = fig.add_subplot(gs[:, 2])
+    own, wx, idx2 = show["own"], show["w"], show["index"]
+    pcn = Pn[..., proc.CLOSE0:proc.VOCAB]
+    pcn = pcn[..., 1] / pcn.sum(-1)
+    shown = 0
+    for b in range(len(own)):
+        for o in np.unique(own[b]):
+            pos = np.flatnonzero(own[b] == o)
+            pos = pos[idx2[b, pos] >= 0][:20]
+            if o < 1 or len(pos) < 14 or shown >= 6:
+                continue
+            col = TYPE_COL[1] if wx[b, pos[-1], 1] > 0.5 else TYPE_COL[0]
+            ax.plot(idx2[b, pos], wx[b, pos, 1], "-", color=col, lw=1.8, alpha=0.8)
+            ax.plot(idx2[b, pos], pcn[b, pos], "o", color=col, ms=4, alpha=0.9)
+            shown += 1
+        if shown >= 6:
+            break
+    ax.plot([], [], "-", color=MUTED, label="exact"), ax.plot([], [], "o", color=MUTED, label="network: P(close 2) / P(any close)")
+    ax.set_xlabel("tokens read in the bracket"), ax.set_ylabel("P(type 2)"), ax.set_ylim(-0.03, 1.03)
+    ax.legend(frameon=False, fontsize=12, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2)
+    ax.text(19, -0.18, "colour: the type the bracket turns out to be", ha="right", fontsize=11, color=MUTED, transform=ax.transData)
+    save(fig, "planes2")
+
+
 if __name__ == "__main__":
     what = sys.argv[1:] or ["fractals", "arcs", "bars", "more"]
     for w in what:

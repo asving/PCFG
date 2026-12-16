@@ -90,6 +90,7 @@ FAMILIES = {
     "mess3_sharp": lambda: [mess3(0.03, 0.9), mess3(0.2, 0.8), mess3(0.45, 0.9)],
     "mess3_slow": lambda: [mess3(0.02, 0.6), mess3(0.08, 0.6), mess3(0.25, 0.6)],
     "mess3_single": lambda: [mess3(0.05, 0.85)],
+    "mess3_two": lambda: [mess3(0.05, 0.85), mess3(0.15, 0.6)],      # K = 2, for the non-ergodic picture
     "clock3": lambda: [mess3(0.05, 0.75), mess3(0.05, 0.75, shift=1), mess3(0.05, 0.75, shift=2)],
     # beta/alpha = tan(phi/2) for phi = 40, 80, 140 degrees; alpha = beta (phi = 90) has forbidden words
     "fern": lambda: [fanizza(2000, 0.49), fanizza(1.0, 0.49), fanizza(3.0, 0.45)],

@@ -608,33 +608,52 @@ A line cannot do it. A circle can: $c(d)=(\cos\theta d,\sin\theta d)$ gives $\co
 %---------------------------------------------------------------
 \begin{frame}{+ the child's type depends on its parent's}
 \small
-\begin{itemize}
-\item \textbf{coupling}: a child's type $\sim \Pi[\text{parent's type}]$;
-\item \textbf{hidden closes}: one close token for every type.
-\end{itemize}
+Child's type $\sim\Pi[\text{parent's type}]$; types hidden (one \op, the close names the type).
+Here $\Pi$: \ add 1 mod 3, with probability 0.95.
 
-\textbf{Algorithm:} step 6 gains a prior from the parent (down) and messages from closed children (up).
-
-\medskip
-\begin{columns}[c]
-\column{0.5\textwidth}
+\vspace{2mm}
 \centering
-\begin{tikzpicture}[level distance=9mm, sibling distance=14mm,
-  every node/.style={circle, draw, minimum size=5mm, inner sep=0, font=\scriptsize}]
-\node (r) {$k_0$}
-  child {node (a) {$k_1$} child {node (c) {$k_3$}} child {node {$k_4$}}}
-  child {node {$k_2$}};
-\draw[-{Stealth}, tB, thick] ([xshift=-3mm]r.west) to[bend right=40] node[left, draw=none, font=\scriptsize] {down} ([xshift=-3mm]c.west);
-\draw[-{Stealth}, tA, thick] ([xshift=-1mm]c.east) to[bend right=50] node[right, draw=none, font=\scriptsize, pos=0.5, xshift=1mm] {up} ([xshift=1mm]a.east);
+\begin{tikzpicture}[x=7.5mm, y=12mm]
+% brackets as bars: grandparent, parent, child
+\draw[tA!70, line width=5pt] (0,2) -- (15,2);
+\draw[tB!70, line width=5pt] (2,1) -- (13,1);
+\draw[tC!70, line width=5pt] (5,0) -- (10,0);
+\node[left] at (-0.2,2) {grandparent};
+\node[left] at (-0.2,1) {parent};
+\node[left] at (-0.2,0) {child};
+\node[font=\small, text=tA, right] at (0.3,2.3) {probably type 2};
+\node[font=\small, text=tB, right] at (2.3,1.3) {so probably type 0};
+\node[font=\small, text=tC, right] at (5.3,0.3) {so probably type 1};
+% down: the prior flows into each new bracket
+\draw[-{Stealth}, very thick, black!70] (0.9,1.9) to[bend right=30] (1.9,1.05);
+\draw[-{Stealth}, very thick, black!70] (2.9,0.9) to[bend right=30] (4.9,0.05);
+\node[font=\small, text=black!70] at (6,-0.75) {\textbf{down}: at an open, the child's prior is $\Pi$ applied to the parent's type belief};
+% up: at the child's close, its content informs the parent
+\draw[-{Stealth}, very thick, tC] (10.15,0.1) to[bend right=50] node[right, font=\small, align=left, xshift=1mm] {\textbf{up}: its tokens showed type 1,\\so the parent was type 0} (10.6,0.95);
+\node[font=\small] at (10,-0.3) {\texttt{)}};
 \end{tikzpicture}
-\column{0.5\textwidth}
+
+\vspace{6mm}
+\raggedright
+Exact Bayes passes both messages along the whole stack: belief propagation on the tree. Algorithm: step 6 gains a prior from above and evidence from closed children.
+\end{frame}
+
+%---------------------------------------------------------------
+\begin{frame}{How far each message must travel}
+\begin{columns}[c]
+\column{0.55\textwidth}
 \centering
 \includegraphics[width=\textwidth]{figures/observers.pdf}
+\column{0.43\textwidth}
+\small
+Predictors that cut the recursion short, priced exactly (excess loss at depth $\ge 5$).
 
-\scriptsize \texttt{vpa\_shift}: observers that truncate the recursion
+\medskip
+Down: every level read helps; the 0.95 coupling carries a type through many generations.
+
+\medskip
+Up: one level gets most of it.
 \end{columns}
-
-
 \end{frame}
 
 %---------------------------------------------------------------

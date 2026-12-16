@@ -211,13 +211,12 @@ ax.annotate("9–12", xy[12], textcoords="offset points", xytext=(-8, -14), font
 ax.set_aspect("equal"), ax.set_xticks([]), ax.set_yticks([])
 ax.set_title("mean residual by depth, block 3")
 ax = axs[1]
-att = {"plain": [0.89, 0.89, 0.88, 0.87, 0.73, 0.59, 0.44, 0.36, 0.29],
-       "depth-relative attention": [0.88, 0.88, 0.88, 0.88, 0.85, 0.85, 0.86, 0.85, 0.85]}
+att = {"plain": [0.89, 0.89, 0.88, 0.87, 0.73, 0.59, 0.44, 0.36, 0.29]}
 ax.axvspan(8.5, 12.5, color="#f3efe6")
 for (k, v), c in zip(att.items(), ["#0b0b0b", "#2a78d6"]):
     ax.plot(range(4, 13), v, "o-", color=c, ms=4, lw=1.4, label=k)
 ax.set_ylim(0, 1), ax.set_xlabel("depth of the reading position"), ax.set_ylabel("reader heads: attention on own bracket")
-ax.legend(frameon=False, fontsize=8.5, loc="lower left")
+ax.text(10.5, 0.93, "never shown", ha="center", fontsize=9, color="#898781")
 save(fig, "angle")
 
 # ---------------------------------------------------------------------------------------------------

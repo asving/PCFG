@@ -1,0 +1,52 @@
+{
+  "fit": {
+    "group": "wide",
+    "seed": 2,
+    "layers": 2,
+    "cue": "hid",
+    "n": 32,
+    "steps": 12000,
+    "d": 224
+  },
+  "smoke": false,
+  "cmd": [
+    "/opt/conda/bin/python",
+    "-u",
+    "/home/dev/workspace/turn.py",
+    "--device",
+    "cuda",
+    "--n",
+    "32",
+    "--d",
+    "224",
+    "--layers",
+    "2",
+    "--heads",
+    "7",
+    "--batch",
+    "64",
+    "--lr",
+    "0.001",
+    "--steps",
+    "12000",
+    "--every",
+    "500",
+    "--save",
+    "3000",
+    "6000",
+    "--eval_seqs",
+    "512",
+    "--seed",
+    "2",
+    "--out",
+    "/home/dev/out/turn_scale/wide/hid_L2_s2",
+    "--cue",
+    "hid"
+  ],
+  "files": {
+    "train.txt": 2460,
+    "hid_stack_n32_d224_L2_s2_3000.pt": 4926625,
+    "hid_stack_n32_d224_L2_s2_6000.pt": 4926625,
+    "hid_stack_n32_d224_L2_s2_12000.pt": 4926661
+  }
+}

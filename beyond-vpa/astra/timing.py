@@ -8,10 +8,12 @@ from relay import pairs, qkv, ratio
 
 @torch.no_grad()
 def replay(model,xx,heads,w):
-    n,b = xx.shape[-1]//2,xx.shape[1]
+    n,b = model.pos.num_embeddings//2,xx.shape[1]
+    t = xx.shape[-1]
+    assert n+w <= t <= 2*n
     x = xx.flatten(0,1)
-    h = model.blocks[:-2](model.tok(x)+model.pos.weight)
-    causal = torch.ones(w,2*n,dtype=torch.bool).tril(2*n-w)
+    h = model.blocks[:-2](model.tok(x)+model.pos.weight[:t])
+    causal = torch.ones(w,t,dtype=torch.bool).tril(t-w)
     changes = {}
     for step,layer in enumerate(model.blocks[-2:]):
         q,k,v = qkv(layer,h,heads)

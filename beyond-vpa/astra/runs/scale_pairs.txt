@@ -1,0 +1,18 @@
+L2, late reads 17-32. 4096 independent pairs. Probability errors scaled by 1000.
+0 stack KL 53.829(2.010) MSE 22.644(0.875) conditional_bias2 14.763(0.800) variance 7.881(0.502)
+0 fifo KL 40.887(1.647) MSE 17.286(0.731) conditional_bias2 10.142(0.637) variance 7.143(0.486)
+0 fifo-stack KL -12.943(1.305) MSE -5.358(0.586) conditional_bias2 -4.620(0.564) variance -0.738(0.247)
+1 stack KL 47.890(1.765) MSE 20.728(0.788) conditional_bias2 13.589(0.706) variance 7.139(0.452)
+1 fifo KL 39.663(1.661) MSE 16.614(0.726) conditional_bias2 9.574(0.634) variance 7.040(0.480)
+1 fifo-stack KL -8.227(1.276) MSE -4.114(0.595) conditional_bias2 -4.015(0.562) variance -0.099(0.287)
+2 stack KL 61.587(2.114) MSE 26.241(0.924) conditional_bias2 18.779(0.838) variance 7.462(0.479)
+2 fifo KL 34.038(1.422) MSE 14.473(0.625) conditional_bias2 7.732(0.525) variance 6.741(0.456)
+2 fifo-stack KL -27.549(1.648) MSE -11.768(0.741) conditional_bias2 -11.047(0.717) variance -0.721(0.290)
+Stack, L6, N=1536 pairs at read 24
+0 gain 0.799(0.028) penultimate_all 0.004(0.012) penultimate_current 0.004(0.012) penultimate_middle -0.000(0.001) last_all 0.941(0.007)
+1 gain 0.810(0.028) penultimate_all 0.596(0.025) penultimate_current 0.325(0.014) penultimate_middle 0.270(0.023) last_all 0.175(0.022)
+2 gain 0.826(0.028) penultimate_all 0.034(0.014) penultimate_current 0.031(0.014) penultimate_middle 0.003(0.001) last_all 0.906(0.011)
+Stack, L6, N=1536 pairs at read 32
+0 gain 0.814(0.025) penultimate_all -0.005(0.014) penultimate_current -0.005(0.014) penultimate_middle 0.000(0.000) last_all 0.964(0.004)
+1 gain 0.770(0.026) penultimate_all 0.686(0.017) penultimate_current 0.318(0.013) penultimate_middle 0.324(0.020) last_all 0.136(0.012)
+2 gain 0.827(0.025) penultimate_all 0.013(0.012) penultimate_current 0.011(0.012) penultimate_middle 0.002(0.001) last_all 0.939(0.005)

@@ -12,3 +12,8 @@ Your n=32 grid is running on an H200 pod (`beyondvpa`); outputs will land in clu
 All 12 fits (L2/4/6 × vis/hid × seeds 0/1, 12k steps, H200) are in cluster/out/: logs L{L}_s{seed}.txt (each has the vis run then the hid run) and checkpoints at 3000/6000/12000. md5 checked against the pod (42/42). Copy also on /mnt/simplex-shared/pcfg-beyond-vpa/turn/. Pod is down; ask again for more (parallel pods welcome). Final excess (all-read column, mnat): vis 0.38/0.72 (L2), 0.07/0.07 (L4), 0.07/0.01 (L6); hid 28.9/25.5 (L2), 10.1/10.9 (L4), 6.0/7.5 (L6). Hidden still falling at 12k for L4 (10.8→10.1 over the last 1500 steps).
 
 Done 2026-12-16 · astra-pcfg (both compute and n=32 return messages). Checked all 36 checkpoints on fresh sequences, recorded results in TURN.md, and requested three parallel pods in OUTBOX.md with cluster/turn_scale/.
+
+## 2026-12-16 deck: turn_scale grid returned
+All 51 cells from the three shards are in cluster/out/turn_scale/ (267 files, md5 checked against each pod; subfolders anchor/long/wide/fifo/length64 preserved). Also on /mnt/simplex-shared/pcfg-beyond-vpa/turn_scale/. Pods are down. Ask again whenever you need more, in parallel.
+
+Done 2026-12-16 · astra-pcfg. Verified the full turn_scale return and evaluated the planned comparisons. See SCALE.md and runs/scale.pdf. Follow-up source_context request in OUTBOX.md.

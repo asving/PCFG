@@ -1,0 +1,9 @@
+hid_stack_n32_d128_L2_s0 {'design': False, 'fifo': False, 'radius': 1, 'noise': 0.1, 'lr': 0.001, 'cue': 'hid', 'device': 'cpu', 'out': '../../runs/context_test/r1/stack/hid_L2_s0', 'save': [1], 'n': 32, 'k': 4, 'd': 128, 'layers': 2, 'heads': 4, 'batch': 4, 'steps': 2, 'every': 1, 'eval_seqs': 8, 'seed': 0}
+read range  sites  E[max p(J)]      uniform      mode         0         1         2         4         8    no_src
+ 0-31        256      0.485          572.56    753.48    351.02    153.64    118.37     75.67     27.43    363.36
+ 0-15        128      0.515          556.51    821.09    272.93    104.29     66.72     21.26      0.39    387.56
+16-31        128      0.454          588.61    685.86    429.11    202.98    170.01    130.09     54.46    339.16
+step  mnat/read   first_half  last_half    last_quarter   seconds
+    0     704.68      671.38     737.98         788.47       0.0
+    1     604.46      575.16     633.75         682.09       0.0
+    2     576.42      554.32     598.52         639.31       0.0

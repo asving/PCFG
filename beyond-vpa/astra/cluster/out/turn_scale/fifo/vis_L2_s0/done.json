@@ -1,0 +1,53 @@
+{
+  "fit": {
+    "group": "fifo",
+    "seed": 0,
+    "layers": 2,
+    "cue": "vis",
+    "n": 32,
+    "steps": 12000,
+    "d": 128
+  },
+  "smoke": false,
+  "cmd": [
+    "/opt/conda/bin/python",
+    "-u",
+    "/home/dev/workspace/turn.py",
+    "--device",
+    "cuda",
+    "--n",
+    "32",
+    "--d",
+    "128",
+    "--layers",
+    "2",
+    "--heads",
+    "4",
+    "--batch",
+    "64",
+    "--lr",
+    "0.001",
+    "--steps",
+    "12000",
+    "--every",
+    "500",
+    "--save",
+    "3000",
+    "6000",
+    "--eval_seqs",
+    "512",
+    "--seed",
+    "0",
+    "--out",
+    "/home/dev/out/turn_scale/fifo/vis_L2_s0",
+    "--cue",
+    "vis",
+    "--fifo"
+  ],
+  "files": {
+    "train.txt": 2458,
+    "vis_fifo_n32_d128_L2_s0_3000.pt": 1640701,
+    "vis_fifo_n32_d128_L2_s0_6000.pt": 1640701,
+    "vis_fifo_n32_d128_L2_s0_12000.pt": 1640737
+  }
+}

@@ -19,3 +19,5 @@ build-pptx/
 
 # astra checkpoints stay local (copies of the cluster ones on /mnt/simplex-shared/pcfg-beyond-vpa/)
 beyond-vpa/**/*.pt
+beyond-vpa/**/*.npz
+beyond-vpa/**/.mpl/

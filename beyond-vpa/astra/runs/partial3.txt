@@ -1,0 +1,3 @@
+branch3L6 archived 42 files on shared, MD5 verified
+pass 0 fetch 42
+branch3L6 local MD5 verified 42

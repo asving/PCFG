@@ -1,0 +1,49 @@
+{
+  "fit": {
+    "group": "blind",
+    "seed": 1,
+    "layers": 2,
+    "grammar": 0,
+    "steps": 12000,
+    "d": 128
+  },
+  "smoke": true,
+  "cmd": [
+    "/Users/asvin/astera-claude/group-belief/.venv/bin/python",
+    "-u",
+    "/Users/asvin/astera-claude/PCFG/beyond-vpa/astra/cluster/branch/run.py",
+    "--device",
+    "cpu",
+    "--grammar",
+    "0",
+    "--d",
+    "128",
+    "--layers",
+    "2",
+    "--heads",
+    "4",
+    "--batch",
+    "4",
+    "--lr",
+    "0.001",
+    "--steps",
+    "2",
+    "--every",
+    "1",
+    "--save",
+    "1",
+    "--eval_seqs",
+    "8",
+    "--seed",
+    "1",
+    "--out",
+    "runs/branch_grid/smoke/blind/g0_L2_s1",
+    "--mode",
+    "blind"
+  ],
+  "files": {
+    "train.txt": 393,
+    "blind_g0_L2_d128_s1_1.pt": 1619905,
+    "blind_g0_L2_d128_s1_2.pt": 1619905
+  }
+}

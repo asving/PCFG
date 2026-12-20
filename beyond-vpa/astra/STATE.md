@@ -1,6 +1,6 @@
-# STATE (astra-pcfg) | 2026-12-16
+# STATE (astra-pcfg) | 2026-12-19
 
-Read AGENTS, INBOX, the full PCFG README, deck.pdf via PDFKit, process, algorithm, model, train, validate, stack and rhm_family. Initial inbox assignment done. See TURN.md for experiment, proof and reproducible commands. Both turn grids complete. See SCALE.md for turn_scale results, with figures in runs/scale.pdf and runs/scale.png. New source_context grid requested, awaiting deck.
+Read AGENTS, INBOX, the full PCFG README, deck.pdf via PDFKit, process, algorithm, model, train, validate, stack and rhm_family. Initial inbox assignment done. See TURN.md for experiment, proof and reproducible commands. Both turn grids complete. See SCALE.md for turn_scale results, with figures in runs/scale.pdf and runs/scale.png. source_context grid returned 2026-12-18.
 
 ## Original plan before training
 
@@ -76,6 +76,82 @@ source_lag.py → runs/source_lag.txt. Replacing the first block's source key an
 
 Follow-up requested via OUTBOX, cluster/source_context/README.md. 30 fits in two shards. CPU check_context.py verifies radius-0 matched order logits within 4.77e−7, matching gradients, full radius, masks, finite gradients and partition. Two radius-1 two-step CPU fits and resume markers passed. Load trained weights with the new radius argument. CUDA untested. scale_plot.py creates runs/scale.pdf and .png from runs/scale_losses.npz.
 
-## Current status · 2026-12-16
+## Previous status · 2026-12-16
 
 turn_scale complete. SCALE.md contains comparisons by seed and limitations. Wait for deck notification for source_context, no relaunch of prior grids. On return compare logical-position-matched stack full to existing FIFO full, then local radii 0/1/2/4/8 using the same paired source and cue stream from scale.batches(32,'hid'). Verify the mask is restored explicitly since it is a nonpersistent buffer. Next independent direction remains multiple-turn hidden boundaries (plan item 3). No extrapolation or general PCFG conclusion.
+
+## 2026-12-18 · source_context received
+
+Deck reports all 30 fits returned and asks for plan item 3 next. Verify manifests and mask restoration. Test 12k snapshots on the 2048 paired sequences from scale.py with unrestricted FIFO reference and original stack. Compare lag radii and gain beyond eight. Then implement and validate a multiple-turn hidden-boundary process and compare unmarked binary branching to a fixed RHM with exact Bayes, before larger training.
+
+## 2026-12-18 · source_context verified
+
+context_eval.py → runs/context_eval.txt, .npz. All 150 files and logs match manifests. All 30 final late KL replays within .00461 mnat of rounded training logs with masks restored. On 2048 matched late-test sequences, FIFO minus stack at radius 1 or 2 changes sign. At radius 4 it is −4.85/−18.81/−11.81, at 8 −29.63/−17.15/−14.38, full −30.34/−28.50/−20.55. Radius zero 76.75–78.78; radius 8 gets within 2.29 of full FIFO. Stack full worse than radius 4 for every seed, hence no monotone radius rule. Full gain beyond last eight lower FIFO than stack. Stop one-turn grid here. Next implement two exact-Bayes processes for plan item 3.
+
+## 2026-12-18 · plan item 3 design
+
+One-turn analysis closed. Compare (A) repeated random walk on stacks with noisy visibility of actions. Push emits and stores iid colour, pop emits noisy top. Exact posterior on all stacks through cap 5, plus optimal recent window initialized from unconditional depth by time. (B) 16 leaves, fixed balanced RHM vs random binary splits with the same four-symbol rule tables selected by span scale. Branching random model receives either actual shape outline or independent random outline as prefix, paired leaf data. Exact masked inside sum over split positions, no dependence on unseen leaves. Score colour/leaf only in both families, no latent targets. Verify by small exhaustive cases and price finite-history shortcuts before training. Aim for paired CPU pilots and parallel follow-up with multiple grammar seeds. No theoretical claim for unbounded depth.
+
+## 2026-12-18 · new families implemented
+
+cluster/branch/processes.py. Turns stores an iid letter on push, emits a noisy copy on pop, observed action bit has reliability .5–1, all colours scored. Branch draws uniform split at each span vs balanced RHM. Rule tables selected by ceil(log2 length), identical grammar seeds across modes. True or independent decoy outline of LCA span sizes precedes leaves. Exact inside DP marginalizes unobserved leaves. Smoke forward tests used 64 samples per mode. Next exhaustive verification and design prices.
+
+check_branch.py → runs/check_branch.txt. All prefix and suffix (0/1/2) laws vs full enumeration on tiny examples. Turns t=5 k=2 cap2 max 1e-15, Branch t=4 k4 max 2.3e-16 incl true shapes. Uniform-child null, paired colours, positivity checked. Next run short CE pilots with exact losses and observer costs.
+
+## 2026-12-18 · observer costs and pilot plan
+
+cluster/branch/run.py --design → runs/branch_design.txt, 512 sequences. Late last-eight KL mnat visible/partial/blind 34.62/14.87/14.05, fixed/known/hidden 29.43/41.47/.95. Knowing the true random outline is worth 618.91 mnat late. Hiding shape makes a short suffix far more competitive. Run six matched 1500-step L3 d64 seed-0 pilots, compare fractions of position-only excess and test dependence on true shape. Use larger grid for multiple grammar seeds and depth.
+
+check_branch.py now also compares fixed predictions and rule tables to rhm_race.Grammar at all five levels on 128 sequences each for grammar seeds 0/1/2, max error zero. All six causal masks and shifts pass. runs/branch_pilot.txt first three late KLs visible/partial/blind 3.20/19.53/11.56. Test how much reliable action information and outline information improve predictions over *exact* blind observers and project model predictions on these increments, as well as on evidence outside the last eight.
+
+Pilot complete. Training log late mnat for fixed/known/hidden 38.90/319.21/12.46 (runs/branch_pilot.txt). Now evaluate all six on 1024 fresh sequences via branch_eval.py, with optimal suffix and no-side-information controls. Cluster grid planned for 2/4/6 layers and multiple seeds.
+
+branch_eval.py runs/branch/*.pt → runs/branch_eval.txt, 1024 fresh sequences. One training seed, grammar 0. Late KL mnat visible/partial/blind 3.00/19.69/10.95 vs last eight 36.77/15.89/14.26. Fixed/known/hidden 44.05/308.39/13.92 vs last eight 30.68/44.78/1.01. Known captures 312.42 of 620.82 mnat over the exact hidden law but projection on evidence beyond four is .003±.011. Fixed .505±.016 on same measure. Next break down local evidence by subtree with true shape, prepare cluster/branch grid of 72 fits. Confirm hidden information across grammars.
+
+check_branch.py → runs/check_branch.txt. Ancestor-specific exact observers passed comparisons to independent root-down paths and suffix laws. Measure probability projection on successive ancestor increments in the two pilot models with known shapes.
+
+branch_levels.py runs/branch/{fixed,known}*.pt → runs/branch_levels.txt. Nested observer retains all prior leaves under the j-th ancestor and the whole shape. Pilot projections on increments 1/2/3 fixed .999/.993/.783 vs known .729/.366/.003. The latter third increment worth 75.22±2.18 mnat late. Compare across grammar and model seeds with same task and monitor 1.5k to 12k. Parent/sibling sizes and span scales vary with shape. Check matched subtrees before inferring mechanism.
+
+cluster/branch/grid.py partition checks passed for 1/2/3/4/6 pods. CPU --smoke --jobs 1 passed two updates and resume for all six modes, runs/branch_smoke.txt. Next confirm exact entropy and observer costs across grammar seeds 0/1/2, plus matched subtree evaluation before reporting.
+
+branch_levels.py → runs/branch_levels.txt. Matched aligned leaf-pair / balanced quartet projection fixed .999/.993 versus random known .894 (.007)/.671 (.028), 1609/242 selected late queries in random known. Restriction narrows the gap. run.design for all tree modes in runs/branch_grammars.txt. Late last-eight KL across grammar seeds 0/1/2 fixed 29.43/24.36/19.89, known 41.47/42.29/34.86, hidden .95/.83/.67. Known and fixed equal entropy exactly by unique derivation given shape. Next send cluster/branch to deck.
+
+## Previous status · 2026-12-18
+
+source_context closed. Plan item 3 grid requested from deck via OUTBOX.md, four shards, 72 fits. No cluster access here. Check INBOX on return, verify manifests, and run independent branch_eval.py and branch_levels.py on new paired sequences, per cluster/branch/README.md. CPU-only pilot and tests in BRANCH.md. No further one-turn fits pending.
+
+## 2026-12-19 · direct cluster and decomposition
+
+Deck did not launch branch. Take over the four-shard run. Read AGENTS, INBOX, STATE, actl skill and CLAUDE cluster rules. Working Tailscale interface and authenticated actl. Only 2 GPUs and 5.4 CPU free on g411, start apbranch0/1 single with 2500m CPU each, reserve shards 2/3 for more capacity or second wave. Board updated. Use cluster/branch ONLY, detached, archive in simplex-shared/pcfg-beyond-vpa/branch, fetch and verify against pod before down. Test Asvin's hypothesis using ancestor-level acquisition, a visible-structure vs label probe and a separate composite grammar with independent interventions. Need specify which decomposition is possible for arbitrary PCFG versus on a single known tree.
+
+apbranch0,1 live on g411, H200. actl pod up failed during macOS FSEventStreamStart. DevSpace --no-watch and --polling failed too, both remote trees absent. Queue disabled in simplex. Restored connections with actl pod attach --no-tty. Use direct in-memory Python commands generated by branch_command.py without writing code on pods. CUDA training optimization uses graph replay after 8 eager steps, tensor LR and fused AdamW. Check paired eager run before launching 3 concurrent fits per shard.
+
+96-step paired CUDA check, L6 d128 known g0 seed0 batch64 --eval_seqs 32 --every 32 with and without --eager via branch_command.py run. Logged KLs identical at steps 0/32/64/96 (final 551.7073/658.2984/798.7087). Starting shards 0,1.
+
+Shards 0 and 1 running three fits concurrently per H200. All GPU slots occupied. Start apbscore cpu-medium to compute exact controls, paired data seed 91219 N=2048, same online distribution. Include a separate projection from position alone to shape alone in known, then ancestor increments and last-four/eight. Shape effects on label marginals alone are insufficient to establish stack handling.
+
+apbscore references for turns and hidden ready, known/fixed being computed. Start concurrent scoring of checkpoints by branch_grid_eval.py on the training GPUs. Use 36 fits per GPU including second wave unless more capacity opens. Measurements in /home/dev/out/measure. Shape projection alone can be predicted in part from earlier leaves, so require known versus hidden comparison.
+
+First L6 scores in /home/dev/out/measure (branch_grid_eval.py). Visible .0125/.0115 late KL, partial 4.19/4.25. Planned joint test on apbscore after reference computation. Random binary tree and fixed balanced control, n=16, emit opening tag, recurse, emit untyped close. Both heads see same stream and predict at each close (answers never in prefix), iid opener tag vs uniquely decodable parent label. Compare CE by span and actual height. Hypothesis tag acquired earlier and flatter. Check if gain persists at same span across heights. Causal test by per-head interventions on independent test examples. Exact Bayes zero. This uses explicit readout supervision, different from next leaf.
+
+All 12 reference caches ready on shared, exact surprise identity checked for all supplied shapes. First known grammar0 L6 late 90.35/101.48 vs fixed grammar2 .173/.171, await matched comparisons. CPU pilot cluster/joint/joint.py, random and fixed, grammar 0, training seeds 0/1, 6000 steps. Independent parser checks every evaluation target at every close. Train with both label and opening tag supervised. No previous target labels in input.
+
+Joint independent parser checks passed (16 local trees each and all 1024 on CPU pod). Four jobs running in /home/dev/out/joint, 1 thread each. g411 remains full. Queue shards 2 and 3 after 0 and 1 locally on the two GPUs. Keep apbscore for joint intervention after training.
+
+Joint logs 0_0/0_1 at 500 steps, tag error .00651/.01035 vs parent .29102/.30404. Root tag position shortcut guaranteed. Restrict selective head ablations to non-root and select on validation by signed error-rate difference between outputs. Test on independent examples. Plan 500/1500/6000. First wave 13/18 done each.
+
+Shards 0 and 1 complete, 18 measurements each, start archive and local fetch. Check second-wave logs. apbscore launched independent joint head ablations with 256 validation, 2048 test sequences, exclude root and choose by largest signed difference in error changes.
+
+Joint heads at step 500 both seeds show selective heads. Test error effect percentage points tag-head +4.96 / +10.24 on tags and +.23 / −.29 on labels. Label head +29.30 / +7.68 on labels, +.97 / +.10 on tags. At 1500 seed0 tag-head effect near zero. Test whether head selected for tag sensitivity attends to correct open versus a same-position open at same closing query on other trees. Shards 2 and 3 running. First 252 files archived, fetch in progress.
+
+Shards 0/1 complete. branch_collect.py verified all 252 files against pod md5 on shared and local (one truncated tar member fetched again). branch_report.py 0 1 validates 216 training files, 144 evaluations. L6 known grammar0 mean gain on third ancestor .135/.288/.415/.655, versus shape marginal .862/.926/.968/.979. Joint address.py tag-selected top-1 94.65/96.36%, matched attention .750/.761 vs unrelated same position .076/.048 at 500. Exclude root and size two.
+
+FACTOR.md defines coarsest refinement for a structural projection of a binary generator, known-tree contraction and ambiguity pricing. Joint 6000 training complete, wait for ablations and address diagnostics. Start partial fetch of completed L6 fits for second wave.
+
+Joint complete. All 19 outputs verified local and NFS. apbscore down, board updated. joint_report.py → runs/joint_summary.txt. Sustained <5% error sizes 2/4/8/16 at 250/500/500/250 tag vs 500/1500/6000/unreached label. Same in both seeds. Final root label error 12.40/11.62%, fixed zero. Final label-sensitive ablation +53.51/+22.73 pp labels, +.45/+.32 tags. Tag ablation fails for seed 0 at final. Shards 2/3 first 42 files each successfully archived and checked. Finish transfers and teardown after full scoring.
+
+## Current status · 2026-12-19
+
+All three pods down and board cleared. branch_collect.py verified all 432 training files, 72 score files and 19 joint files against local and shared copies in /mnt/simplex-shared/pcfg-beyond-vpa/{branch,measure,joint}. One truncated transfer repaired. branch_report.py → runs/branch_report.txt, BRANCH_GRID.md. Late mean KL 2/4/6 layers known 165.22/102.22/59.75, fixed .278/.184/.177, hidden 5.107/4.803/4.688, visible .019/.011/.012, 80% 7.267/5.031/4.222, blind 3.759/2.348/1.974. Known L6 fourth-ancestor gain .015/.166/.382/.655 at 1.5/3/6/12k. Shape-marginal gain already .929 at 1.5k. This is a statistical projection, not evidence by itself of a stack algorithm.
+
+JOINT.md and FACTOR.md give a sharper answer. Two processes separable early for a common close under explicit supervision. No universal inference about transformers. Next try next-token-only supervision on randomly interleaved return queries, repeat across grammars and control density of examples per height. Measure label decodability conditional on child labels or compare matched causal interventions, and test generalization to deeper trees separately from length. No active launches. actl pod up --no-sync with --config-dir under runs/actl and explicit project name worked. The macOS sync watcher fails here. branch_command.py prints Python execution commands for SSH, no remote source writes. Always check new instructions before another run.

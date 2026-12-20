@@ -1,0 +1,11 @@
+turns 0.5 1024 strings or (string,outline) cases, max error 9.992007221626409e-16
+turns 0.8 1024 strings or (string,outline) cases, max error 5.551115123125783e-16
+turns 1.0 128 strings or (string,outline) cases, max error 2.7755575615628914e-16
+fixed  32 strings or (string,outline) cases, max error 0.0
+known  160 strings or (string,outline) cases, max error 1.1102230246251565e-16
+hidden  122 strings or (string,outline) cases, max error 2.220446049250313e-16
+uniform-child null passed
+matched colours, normalized laws and positive sampled outcomes OK
+rhm_race.Grammar rules and 5 last-leaf observers, seeds 0/1/2, max error 0.0
+all query shifts and causal masks passed
+ancestor windows vs independent root-down paths and suffix laws passed

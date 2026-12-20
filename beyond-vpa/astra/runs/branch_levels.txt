@@ -1,0 +1,13 @@
+N 1024 late KL mnat and projections on successive Bayes increments (sequence SE)
+fixed 0 ancestor levels [0, 'up1', 'up2', 'up3', 'bayes']
+KL left after each level 478.773(5.797) 223.198(3.792) 102.051(2.598) 56.223(2.221) 0.000(0.000)
+value of next level 256.598(3.452) 124.982(2.514) 44.427(2.196) 56.223(2.221)
+aligned balanced sibling / quartet query counts 4096 4096
+runs/branch/fixed_g0_L3_d64_s0_1500.pt gain 0.999(0.004) 0.993(0.007) 0.783(0.018) 0.387(0.019)
+matched gain 0.999(0.004) 0.993(0.007)
+known 0 ancestor levels [0, 'up1', 'up2', 'up3', 'up4', 'up5', 'bayes']
+KL left after each level 555.672(4.902) 275.470(4.171) 127.466(2.883) 52.014(1.930) 15.383(0.979) 3.802(0.484) 0.000(0.000)
+value of next level 282.416(3.620) 147.849(3.234) 75.221(2.184) 36.554(1.593) 11.604(0.768) 3.802(0.484)
+aligned balanced sibling / quartet query counts 1609 242
+runs/branch/known_g0_L3_d64_s0_1500.pt gain 0.729(0.007) 0.366(0.013) 0.003(0.013) 0.021(0.021) -0.023(0.041) -0.004(0.083)
+matched gain 0.894(0.007) 0.671(0.028)

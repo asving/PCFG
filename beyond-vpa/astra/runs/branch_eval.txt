@@ -1,0 +1,25 @@
+N 1024 KL mnat (sequence SE), suffix projections (SE), late half unless indicated
+visible grammar 0 window KL {0: '228.659(2.443)', 4: '64.240(0.929)', 8: '36.773(0.798)'}
+value of side information 114.186(1.819)
+runs/branch/visible_g0_L3_d64_s0_1500.pt all 1.897(0.093) late 2.999(0.178) last 6.817(1.133) fraction recovered vs w0 0.9869
+projection beyond 4/8 0.966(0.003) 0.950(0.004) improvement vs w8 33.774(0.789)
+side projection 0.973(0.002) improvement vs exact blind 111.187(1.803)
+partial grammar 0 window KL {0: '145.345(1.068)', 4: '27.959(0.519)', 8: '15.890(0.422)'}
+value of side information 27.029(0.441)
+runs/branch/partial_g0_L3_d64_s0_1500.pt all 14.524(0.263) late 19.688(0.384) last 28.988(1.198) fraction recovered vs w0 0.8645
+projection beyond 4/8 0.483(0.007) 0.421(0.010) improvement vs w8 -3.798(0.374)
+side projection 0.706(0.009) improvement vs exact blind 7.341(0.419)
+blind grammar 0 window KL {0: '119.158(0.750)', 4: '24.290(0.397)', 8: '14.261(0.322)'}
+runs/branch/blind_g0_L3_d64_s0_1500.pt all 8.299(0.158) late 10.945(0.207) last 16.693(0.814) fraction recovered vs w0 0.9081
+projection beyond 4/8 0.663(0.006) 0.611(0.009) improvement vs w8 3.316(0.298)
+fixed grammar 0 window KL {0: '478.773(5.797)', 4: '80.646(2.352)', 8: '30.678(1.709)'}
+runs/branch/fixed_g0_L3_d64_s0_1500.pt all 23.639(0.910) late 44.050(1.822) last 77.866(6.815) fraction recovered vs w0 0.908
+projection beyond 4/8 0.505(0.016) 0.265(0.025) improvement vs w8 -13.372(1.341)
+known grammar 0 window KL {0: '555.672(4.902)', 4: '118.345(2.673)', 8: '44.776(1.849)'}
+value of side information 620.817(4.735)
+runs/branch/known_g0_L3_d64_s0_1500.pt all 236.874(2.296) late 308.394(3.753) last 488.715(14.217) fraction recovered vs w0 0.445
+projection beyond 4/8 0.003(0.011) 0.001(0.018) improvement vs w8 -263.619(3.648)
+side projection 0.463(0.005) improvement vs exact hidden 312.422(3.720)
+hidden grammar 0 window KL {0: '95.112(1.330)', 4: '4.746(0.221)', 8: '1.012(0.078)'}
+runs/branch/hidden_g0_L3_d64_s0_1500.pt all 11.466(0.291) late 13.915(0.440) last 40.538(1.764) fraction recovered vs w0 0.8537
+projection beyond 4/8 0.028(0.019) -0.087(0.058) improvement vs w8 -12.903(0.406)

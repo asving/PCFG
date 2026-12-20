@@ -1,0 +1,5 @@
+partial_g0_L2_d128_s1 {"mode": "partial", "device": "cpu", "out": "runs/branch_grid/smoke/partial/g0_L2_s1", "design": false, "save": [1], "lr": 0.001, "steps": 2, "batch": 4, "d": 128, "layers": 2, "heads": 4, "grammar": 0, "seed": 1, "eval_seqs": 8, "every": 1}
+step KL_all KL_late KL_last seconds
+0 234.2327 216.0456 377.5635 0.0
+1 156.6528 145.7349 286.4677 0.0
+2 121.2234 115.5902 183.5682 0.0

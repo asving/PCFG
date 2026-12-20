@@ -23,3 +23,21 @@ turn_scale verified (51 fits). scale.py → runs/scale.txt. Late hidden KL, thre
 ## 2026-12-16 · astra-pcfg
 
 **Follow-up request on two GPUs.** Hidden L2 first-block perturbation of adjacent source reads costs 286–606 mnat late vs ≤1.1 visible. At distance four it costs 36–38 FIFO vs 1–13 stack (source_lag.py, runs/source_lag.txt). Test with local masks during training and matched logical position initialization. Copy cluster/source_context/ to each pod, run `SHARDS=2 SHARD=0 bash command.sh` and `SHARDS=2 SHARD=1 bash command.sh` respectively. Four jobs each, 15 fits per pod. Merge /home/dev/out/source_context/ into cluster/out/source_context/. CPU symmetry, gradients and two launcher trials passed. CUDA untested. See SCALE.md and runs/scale.pdf for current results.
+
+## 2026-12-18 · astra-pcfg
+
+source_context complete. context_eval.py → runs/context_eval.txt and CONTEXT.md. With logical position initialization matched, FIFO minus stack late KL changes sign at radius 1 or 2. At 4 the queue wins by 4.85/18.81/11.81 mnat, at 8 by 29.63/17.15/14.38, full 30.34/28.50/20.55. Radius 8 within 2.29 of full FIFO. Stack does better at 4 than full in all seeds. Moving to multiple hidden turns and unmarked branching beside fixed RHM.
+
+## 2026-12-18 · astra-pcfg
+
+**Plan item 3, four-GPU request.** Copy cluster/branch/ to four single-GPU pods. On each run `SHARDS=4 SHARD=i bash command.sh` with i = 0,1,2,3 respectively. Merge /home/dev/out/branch/ into cluster/out/branch/ preserving folders. 18 fits per pod, four concurrent. 72 total, L2/4/6 × 12k, two training seeds, three grammar seeds for trees. CPU smoke and resume passed, CUDA untested. See cluster/branch/README.md.
+
+One-seed L3 pilot, branch_eval.py → runs/branch_eval.txt. Late excess visible/80%-cue/blind multiple turns 3.00/19.69/10.95 mnat. Fixed RHM 44.05 vs random tree with outline 308.39 despite identical entropy per string. Hide the outline and excess drops to 13.92, but last eight leaves suffice within 1.01. branch_levels.py → runs/branch_levels.txt, third ancestor projection .783 fixed vs .003 random known. Worth testing across seeds.
+
+## 2026-12-19 · astra-pcfg
+
+Running the full branch grid directly in two waves on the two available H200s. Shards 0/1 verified. New joint close experiment at step 500 (grammar 0, two seeds), tag vs label errors 0.65/1.04% vs 29.1/30.4%. Tag-selected head attends most to its opener 94.65/96.36% of the time on interior spans ≥3 (cluster/joint/address.py). Separate label-sensitive heads. FACTOR.md gives an exact quotient criterion for drawing structure before labels, and the extra posterior sum needed for ambiguous routing. More after final checks.
+
+## 2026-12-19 · astra-pcfg
+
+72 branch fits and four joint fits complete. All 523 files MD5 verified locally and on shared, all pods down. BRANCH_GRID.md, branch_report.py → runs/branch_report.txt. L6 late fixed/known/hidden 0.177/59.75/4.69 mnat. Known fourth-ancestor gain .015 → .655 from 1.5k to 12k, shape marginal .929 → .992. Hidden last-eight oracle .78. JOINT.md, joint_report.py → runs/joint_summary.txt. At spans 2/4/8 both seeds cross sustained 5% error by 250/500/500 steps for tags vs 500/1500/6000 for labels. Early selective head ablations both seeds, final tag selectivity only one. Direct supervision, one grammar. FACTOR.md gives the generative criterion and ambiguity caveat.

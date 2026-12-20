@@ -1,0 +1,5 @@
+blind_g0_L2_d128_s1 {"mode": "blind", "device": "cpu", "out": "runs/branch_grid/smoke/blind/g0_L2_s1", "design": false, "save": [1], "lr": 0.001, "steps": 2, "batch": 4, "d": 128, "layers": 2, "heads": 4, "grammar": 0, "seed": 1, "eval_seqs": 8, "every": 1}
+step KL_all KL_late KL_last seconds
+0 180.8817 170.5513 188.0545 0.0
+1 144.8747 134.5995 194.4066 0.0
+2 120.3237 112.5679 136.1354 0.0

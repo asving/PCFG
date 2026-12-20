@@ -1,0 +1,22 @@
+shard 0 of 1 fits 6 planned updates 12
+start visible/g0_L2_s1
+done visible/g0_L2_s1
+start partial/g0_L2_s1
+done partial/g0_L2_s1
+start blind/g0_L2_s1
+done blind/g0_L2_s1
+start fixed/g2_L2_s1
+done fixed/g2_L2_s1
+start known/g2_L2_s1
+done known/g2_L2_s1
+start hidden/g2_L2_s1
+done hidden/g2_L2_s1
+complete 0
+shard 0 of 1 fits 6 planned updates 12
+skipped visible/g0_L2_s1
+skipped partial/g0_L2_s1
+skipped blind/g0_L2_s1
+skipped fixed/g2_L2_s1
+skipped known/g2_L2_s1
+skipped hidden/g2_L2_s1
+complete 0

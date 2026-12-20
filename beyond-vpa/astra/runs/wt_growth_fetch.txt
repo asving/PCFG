@@ -1,0 +1,18 @@
+wtgrowth0 archived 28 files on shared, MD5 verified
+pass 0 fetch 28
+wtgrowth0 local MD5 verified 28
+wtgrowth1 archived 28 files on shared, MD5 verified
+pass 0 fetch 28
+wtgrowth1 local MD5 verified 28
+wtgrowth2 archived 28 files on shared, MD5 verified
+pass 0 fetch 28
+wtgrowth2 local MD5 verified 28
+wtgrowth3 archived 28 files on shared, MD5 verified
+pass 0 fetch 28
+wtgrowth3 local MD5 verified 28
+wtgrowth4 archived 28 files on shared, MD5 verified
+pass 0 fetch 28
+wtgrowth4 local MD5 verified 28
+wtgrowth5 archived 28 files on shared, MD5 verified
+pass 0 fetch 28
+wtgrowth5 local MD5 verified 28

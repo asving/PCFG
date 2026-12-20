@@ -1,0 +1,25 @@
+4 constant paths 2 distinct laws 13 bits 4
+4 linear paths 6 distinct laws 112 bits 7
+4 square paths 6 distinct laws 112 bits 7
+4 switch paths 8 distinct laws 256 bits 8
+4 markov/iid paths 16 distinct laws 256 bits 8
+5 constant paths 2 distinct laws 16 bits 4
+5 linear paths 8 distinct laws 448 bits 9
+5 square paths 12 distinct laws 448 bits 9
+5 switch paths 10 distinct laws 1024 bits 10
+5 markov/iid paths 32 distinct laws 1024 bits 10
+6 constant paths 2 distinct laws 19 bits 5
+6 linear paths 10 distinct laws 1792 bits 11
+6 square paths 20 distinct laws 1792 bits 11
+6 switch paths 12 distinct laws 4096 bits 12
+6 markov/iid paths 64 distinct laws 4096 bits 12
+7 constant paths 2 distinct laws 22 bits 5
+7 linear paths 12 distinct laws 7168 bits 13
+7 square paths 30 distinct laws 7168 bits 13
+7 switch paths 14 distinct laws 16384 bits 14
+7 markov/iid paths 128 distinct laws 16384 bits 14
+1 spurious factor 2 summed multiplier 1.0 cycle sum 1.0
+8 spurious factor 256 summed multiplier 1.0 cycle sum 1.0
+16 spurious factor 65536 summed multiplier 1.0 cycle sum 1.0
+32 spurious factor 4294967296 summed multiplier 1.0 cycle sum 1.0
+iid tie-robust lower bound at first return, mnat 5.839179593055839

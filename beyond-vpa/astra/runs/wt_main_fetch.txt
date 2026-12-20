@@ -1,0 +1,18 @@
+wtmain3 archived 50 files on shared, MD5 verified
+pass 0 fetch 50
+wtmain3 local MD5 verified 50
+wtmain4 archived 50 files on shared, MD5 verified
+pass 0 fetch 50
+wtmain4 local MD5 verified 50
+wtmain5 archived 50 files on shared, MD5 verified
+pass 0 fetch 50
+wtmain5 local MD5 verified 50
+wtmain0 archived 50 files on shared, MD5 verified
+pass 0 fetch 30
+wtmain0 local MD5 verified 50
+wtmain1 archived 50 files on shared, MD5 verified
+pass 0 fetch 30
+wtmain1 local MD5 verified 50
+wtmain2 archived 50 files on shared, MD5 verified
+pass 0 fetch 30
+wtmain2 local MD5 verified 50

@@ -1,0 +1,9 @@
+probe1 archived 2 files on shared, MD5 verified
+pass 0 fetch 2
+probe1 local MD5 verified 2
+probe3 archived 2 files on shared, MD5 verified
+pass 0 fetch 2
+probe3 local MD5 verified 2
+probe5 archived 2 files on shared, MD5 verified
+pass 0 fetch 2
+probe5 local MD5 verified 2

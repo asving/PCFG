@@ -1,0 +1,10 @@
+MD5 verified 582 local files
+mix 12 fits
+matched 12 fits
+trade 6 fits
+split 6 fits
+rich 6 fits
+longmix 12 fits
+attachment 12 fits
+depth 12 fits
+78 complete fits

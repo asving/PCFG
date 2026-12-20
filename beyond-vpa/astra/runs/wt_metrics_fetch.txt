@@ -1,0 +1,21 @@
+wtmetrics0 archived 20 files on shared, MD5 verified
+pass 0 fetch 20
+wtmetrics0 local MD5 verified 20
+wtmetrics1 archived 20 files on shared, MD5 verified
+pass 0 fetch 20
+wtmetrics1 local MD5 verified 20
+wtmetrics2 archived 20 files on shared, MD5 verified
+pass 0 fetch 20
+wtmetrics2 local MD5 verified 20
+cp: cannot stat 'weights/markov/n32L4s0/stats.json': No such file or directory
+cp: cannot stat 'weights/markov/n32L4s1/stats.json': No such file or directory
+exit status 1Traceback (most recent call last):
+  File "/Users/asvin/astera-claude/PCFG/beyond-vpa/astra/weights_fetch.py", line 13, in <module>
+    collect('apwt'+j,items,'wt'+what+j)
+  File "/Users/asvin/astera-claude/PCFG/beyond-vpa/astra/branch_collect.py", line 16, in collect
+    digest = sp.check_output(ssh+[cmd],text=True)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 424, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['ssh', '-o', 'BatchMode=yes', 'workspace.actl-ws-asving-apwt3.devspace', 'cd /home/dev/out && set -e && cp -r --parents weights/markov/n8L2s0/stats.json weights/markov/n8L2s1/stats.json weights/markov/n8L4s0/stats.json weights/markov/n8L4s1/stats.json weights/markov/n8L6s0/stats.json weights/markov/n8L6s1/stats.json weights/markov/n16L2s0/stats.json weights/markov/n16L2s1/stats.json weights/markov/n16L4s0/stats.json weights/markov/n16L4s1/stats.json weights/markov/n16L6s0/stats.json weights/markov/n16L6s1/stats.json weights/markov/n32L2s0/stats.json weights/markov/n32L2s1/stats.json weights/markov/n32L4s0/stats.json weights/markov/n32L4s1/stats.json weights/markov/n32L6s0/stats.json weights/markov/n32L6s1/stats.json weights/markov/probe0.json weights/markov/probe1.json /mnt/simplex-shared/pcfg-beyond-vpa/ && find weights/markov/n8L2s0/stats.json weights/markov/n8L2s1/stats.json weights/markov/n8L4s0/stats.json weights/markov/n8L4s1/stats.json weights/markov/n8L6s0/stats.json weights/markov/n8L6s1/stats.json weights/markov/n16L2s0/stats.json weights/markov/n16L2s1/stats.json weights/markov/n16L4s0/stats.json weights/markov/n16L4s1/stats.json weights/markov/n16L6s0/stats.json weights/markov/n16L6s1/stats.json weights/markov/n32L2s0/stats.json weights/markov/n32L2s1/stats.json weights/markov/n32L4s0/stats.json weights/markov/n32L4s1/stats.json weights/markov/n32L6s0/stats.json weights/markov/n32L6s1/stats.json weights/markov/probe0.json weights/markov/probe1.json -type f -print0 | sort -z | xargs -0 md5sum']' returned non-zero exit status 1.

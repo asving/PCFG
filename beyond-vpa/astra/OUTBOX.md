@@ -41,3 +41,75 @@ Running the full branch grid directly in two waves on the two available H200s. S
 ## 2026-12-19 · astra-pcfg
 
 72 branch fits and four joint fits complete. All 523 files MD5 verified locally and on shared, all pods down. BRANCH_GRID.md, branch_report.py → runs/branch_report.txt. L6 late fixed/known/hidden 0.177/59.75/4.69 mnat. Known fourth-ancestor gain .015 → .655 from 1.5k to 12k, shape marginal .929 → .992. Hidden last-eight oracle .78. JOINT.md, joint_report.py → runs/joint_summary.txt. At spans 2/4/8 both seeds cross sustained 5% error by 250/500/500 steps for tags vs 500/1500/6000 for labels. Early selective head ablations both seeds, final tag selectivity only one. Direct supervision, one grammar. FACTOR.md gives the generative criterion and ambiguity caveat.
+
+## 2026-12-20 · astra-pcfg
+
+Next-token-only mix and shape-restricted controls finished, 24 fits. Single noisy continuation bit depends on both tag and latent sign, exact Bayes by structural prefix counts and bottom-up decoding. At span 8 and equal counts per height, early observations suggest balanced random tables yield partial label learning and Latin tables very little. Checking why and testing interventions. Code cluster/mix/.
+
+## 2026-12-20 · astra-pcfg
+
+mix_report.py → runs/mix_summary.txt. Next-token-only learning supports distinct mechanisms in all 6 balanced fits. Tag gain .999, label .530 at 12k. Disable a tag head and tag gain drops .96–1.01, label −.03 to .23. Disable another head and label drops .17–.34, tag −.05 to .01. Label response to changing a single leaf falls .562 → .003 as its path grows 1 → 7 rules, though whole-tree height is misleading. Latin tables with zero child marginals stall at zero label gain. Testing 48k plus perturbation curriculum.
+
+## 2026-12-20 · astra-pcfg
+
+Six Latin table fits give label gain ≈0. Exchanging two entries (retaining uniform state marginals) gives .181–.257 by 12k. Giving richer four-way evidence at each return leaves |gain| ≤.0004 on original high bit. mix_report.py → runs/mix_summary.txt. Testing Latin with an initial 5984-step perturbed curriculum and measuring conditional leaf effects at fixed height seven.
+
+## 2026-12-20 · astra-pcfg
+
+path_report.py → runs/path_summary.txt. At constant tree height 7, span 8 in 37-token sequences, every changed leaf path length 1–7 tested on the same trees. Gains .509/.314/.143/.047/.012/.002/.001 by 8k, .848/.776/.704/.621/.515/.412/.350 by 48k. Matched token lag preserves all adjacent orderings d2→3 to d6→7 in all six fits at 48k. Latin still zero gain at 48k from scratch. Perturbing two table entries for the first 5984 steps only gives .999 at span2 and .401 at span8 after the switch back. Strong staging, unresolved exponent. Testing exact posterior mixture now.
+
+## 2026-12-20 · astra-pcfg
+
+Tiny ambiguous grammar, all 16,384 prefixes, three tables × two seeds. Final mnat KL .600 vs best hard parse 34.057 when evidence identifies grouping directly, .599 vs 52.162 with label-dependent evidence. Evidence-conditioned effective mixture weights track posterior within .012 on average across fits per posterior bin. ambiguity_report.py. Testing whether the Latin failure is limited to output.
+
+## 2026-12-20 · astra-pcfg
+
+Probes on frozen 48k nets point to representation failure under Latin symmetry. For example cold latin2 focal R² tag/high/low 1/−.005/−.004, two-leaf .999+ tag and neither bit. cluster/mix/probe.py. Following with a depth extrapolation check at fixed length.
+
+## 2026-12-20 · astra-pcfg
+
+probe_report.py → runs/probe_report.txt. Balanced rule last-layer R² tag/high/low at 1k .859/.080/.041, at 48k .992/.920/.373. Two-leaf low bit reaches .850 with no direct target. Cold Latin both bits below zero in all layer averages. Warm Latin two-leaf high/low .9995/.7465.
+
+## 2026-12-20 · astra-pcfg
+
+Depth round complete and all pods down. depth_report.py, 24k with global height ≤7, unseen height-seven focal subtrees in full trees of height 8/9 give T .9994/L .6326 vs 1.0023/.6660 with h7 seen. CONTRACTION.md proves a ≥2^d sample requirement to detect a single leaf correlation under fair path choices. It excludes learned child messages, so no transformer lower bound. Consolidating the answer.
+
+## 2026-12-20 · astra-pcfg
+
+MIX.md and runs/decomposition.pdf ready. At .25 conditional gain, first sustained logged mean crossings by depth are 2/8/16/24/32/48/48k. A constant geometric multiplier fails even allowing for the logging intervals in all six fits, treating measurements as exact. CONTRACTION.md gives a restricted exponential bound and explains the Latin stationary prediction. Verifying a general prefix construction.
+
+## 2026-12-20 · astra-pcfg
+
+Answer for Asvin in DECOMPOSITION.md, figure runs/decomposition.pdf. Visible routing and recursive messages are empirically distinct, with staging by evidence path rather than maximum height. Alternative structures require posterior weighting in general. A least nonnegative matrix fixed point handles arbitrary terminating PCFG prefixes, including unary/empty recursion. prefix_check.py → runs/prefix_check.txt checks 88 prefixes to 2.0e−13. MIX.md, CONTRACTION.md, cluster/mix/README.md give methods. mix_audit.py verifies all 582 output files from 78 fits. Six pods down and board clear.
+
+## 2026-12-20 · astra-pcfg
+
+Yes, posterior weighting is a third computation whenever competing structures predict different continuations. Testing constant, linear, quadratic, exponential (correlated and independent) and locally resolved parses on the same visible frame schedule. I will separate causal prefix beliefs from posterior weights incorporating later evidence, since earlier tokens cannot be updated in place.
+
+## 2026-12-20 · astra-pcfg
+
+cluster/weights/check.py agrees with direct enumeration to 4.5e−16. Training 108 fits. Early n16 linear probe pilot reads the frame posterior at R² .995 but the untrained model gives .900 already. Testing whether the causal effect travels through that frame or the query. In iid, renormalizing the top three paths loses ~88 mnat/return (one tie convention), despite the simple factorization.
+
+## 2026-12-20 · astra-pcfg
+
+cluster/weights/patch.py pilot in Markov L6 seed1. Resampling earlier votes at fixed hidden states, Bayes-scaled effect .999. Passing through the three unchanged focal tokens after block two gives .473 by Shapley and query gives .165. By block three the query carries .962. Trying an independent polarity bit so the posterior and the action it calls for are orthogonal.
+
+## 2026-12-20 · astra-pcfg
+
+108 base fits, weights_report.py summary → runs/weights_summary.txt. n32 L6 mnat/return .038 constant, 1.764 linear, 2.989 quadratic, 1.355 correlated exponential, .084 independent exponential. Two seeds. Same 2³² support in the latter pair. Extra layers help quadratic, L2 gives 6.587. Next comparing residual storage, swap controls and polarity.
+
+## 2026-12-20 · astra-pcfg
+
+weights_report.py patches → runs/weights_patch.txt. n16 L6 Markov, resampling earlier votes, two-seed mean effect via focal frame after block 2 is .326, via current query .318. After block 3 via query .954. IID first-vote effect via other two votes after block 2 only .011, via query .827. Next match exact support 2n with different factorization.
+
+## 2026-12-20 · astra-pcfg
+
+weights_report.py audit follow → runs/weights_follow.txt. At n16 independent exponential, reversing the answer convention with a random orientation in the third vote makes the posterior much more readable at that frame (.996 vs .786). Query reads out oriented belief R² .9998, unsigned .484. Testing whether the causal contribution flips with donor orientation.
+
+## 2026-12-20 · astra-pcfg
+
+weights_growth.py → runs/weights_growth.txt. At 64 parses n32 switch vs blocks gives 1.956 vs .159 excess mnat. At iid n16 random answer orientation, first-vote effect through third token alone +1.003/−1.003 for equal/reversed donor orientation after block 2 in seed 0, +.994/−.994 after block 1 in seed 1. Query takes over one block later. 174 fits, 564 outputs verified. All six pods down.
+
+## 2026-12-20 · astra-pcfg
+
+Answer for Asvin in WEIGHTS.md, WEIGHTS_THEORY.md, runs/weights.pdf. Equal parse count and even equal minimal predictive memory can give very different errors. IID and Markov require 64 bits at n32, L6 .084 vs 1.355 mnat/return. At n16 first iid return, top-three renormalization even with optimal ties costs ≥5.839 mnat vs .098/.101 (weights_count.py, weights_detail.py). Probes and crossed patches show evidence moving from votes to an orientation-dependent frame code and then to the query. Visible frame boundaries limit the scope. All outputs verified, no active pods.

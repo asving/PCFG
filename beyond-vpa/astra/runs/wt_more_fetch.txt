@@ -1,0 +1,18 @@
+wtmore0 archived 16 files on shared, MD5 verified
+pass 0 fetch 16
+wtmore0 local MD5 verified 16
+wtmore1 archived 16 files on shared, MD5 verified
+pass 0 fetch 16
+wtmore1 local MD5 verified 16
+wtmore2 archived 16 files on shared, MD5 verified
+pass 0 fetch 16
+wtmore2 local MD5 verified 16
+wtmore3 archived 16 files on shared, MD5 verified
+pass 0 fetch 16
+wtmore3 local MD5 verified 16
+wtmore4 archived 16 files on shared, MD5 verified
+pass 0 fetch 16
+wtmore4 local MD5 verified 16
+wtmore5 archived 16 files on shared, MD5 verified
+pass 0 fetch 16
+wtmore5 local MD5 verified 16

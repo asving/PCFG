@@ -1,0 +1,9 @@
+attachment1 archived 6 files on shared, MD5 verified
+pass 0 fetch 6
+attachment1 local MD5 verified 6
+attachment3 archived 6 files on shared, MD5 verified
+pass 0 fetch 6
+attachment3 local MD5 verified 6
+attachment5 archived 6 files on shared, MD5 verified
+pass 0 fetch 6
+attachment5 local MD5 verified 6

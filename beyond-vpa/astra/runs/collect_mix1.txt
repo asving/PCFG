@@ -1,0 +1,9 @@
+mix1 archived 32 files on shared, MD5 verified
+pass 0 fetch 32
+mix1 local MD5 verified 32
+mix3 archived 32 files on shared, MD5 verified
+pass 0 fetch 32
+mix3 local MD5 verified 32
+mix5 archived 32 files on shared, MD5 verified
+pass 0 fetch 32
+mix5 local MD5 verified 32

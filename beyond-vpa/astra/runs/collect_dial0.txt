@@ -1,0 +1,9 @@
+trade0 archived 10 files on shared, MD5 verified
+pass 0 fetch 10
+trade0 local MD5 verified 10
+trade2 archived 10 files on shared, MD5 verified
+pass 0 fetch 10
+trade2 local MD5 verified 10
+split4 archived 20 files on shared, MD5 verified
+pass 0 fetch 20
+split4 local MD5 verified 20

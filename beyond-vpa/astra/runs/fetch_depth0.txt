@@ -1,0 +1,9 @@
+depth0 archived 6 files on shared, MD5 verified
+pass 0 fetch 6
+depth0 local MD5 verified 6
+depth2 archived 6 files on shared, MD5 verified
+pass 0 fetch 6
+depth2 local MD5 verified 6
+depth4 archived 6 files on shared, MD5 verified
+pass 0 fetch 6
+depth4 local MD5 verified 6

@@ -1,0 +1,3 @@
+binary return 132.89596591719956 all tokens assuming perfect structural prediction 32.32604576364314
+split return 132.89596591719956 all tokens assuming perfect structural prediction 32.32604576364314
+rich return 302.99772982288675 all tokens assuming perfect structural prediction 73.70215049745894

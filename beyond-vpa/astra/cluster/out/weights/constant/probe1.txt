@@ -1,0 +1,9 @@
+path check 5.960464477539063e-08
+top [9.99313891e-01 1.00000000e+00 3.76081645e-01 1.01820824e-07]
+6 6000 [(np.float64(0.171), np.float64(0.6), 0.707), (np.float64(0.987), np.float64(0.988), 0.979), (np.float64(0.995), np.float64(0.997), 0), (np.float64(0.999), np.float64(0.999), 0.996), (np.float64(0.999), np.float64(1.0), 0), (np.float64(1.0), np.float64(1.0), 0.996), (np.float64(1.0), np.float64(1.0), 0.996)]
+6 0 [(np.float64(0.171), np.float64(0.6), 0.707), (np.float64(0.894), np.float64(0.946), 0.892), (np.float64(0.898), np.float64(0.948), 0), (np.float64(0.904), np.float64(0.949), 0.903), (np.float64(0.908), np.float64(0.951), 0), (np.float64(0.911), np.float64(0.952), 0.91), (np.float64(0.914), np.float64(0.955), 0.913)]
+6 500 [(np.float64(0.171), np.float64(0.6), 0), (np.float64(0.948), np.float64(0.973), 0), (np.float64(0.989), np.float64(0.989), 0), (np.float64(0.998), np.float64(0.998), 0), (np.float64(0.998), np.float64(0.999), 0), (np.float64(0.998), np.float64(0.999), 0), (np.float64(0.998), np.float64(0.999), 0)]
+6 2000 [(np.float64(0.171), np.float64(0.6), 0), (np.float64(0.964), np.float64(0.978), 0), (np.float64(0.987), np.float64(0.992), 0), (np.float64(0.998), np.float64(0.999), 0), (np.float64(0.998), np.float64(1.0), 0), (np.float64(0.999), np.float64(1.0), 0), (np.float64(0.999), np.float64(1.0), 0)]
+2 6000 [(np.float64(0.171), np.float64(0.6), 0), (np.float64(0.995), np.float64(0.994), 0), (np.float64(1.0), np.float64(1.0), 0)]
+4 6000 [(np.float64(0.171), np.float64(0.6), 0), (np.float64(0.995), np.float64(0.993), 0), (np.float64(0.999), np.float64(0.998), 0), (np.float64(0.999), np.float64(1.0), 0), (np.float64(0.999), np.float64(1.0), 0)]
+complete

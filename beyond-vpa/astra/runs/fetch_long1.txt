@@ -1,0 +1,9 @@
+longmix1 archived 36 files on shared, MD5 verified
+pass 0 fetch 36
+longmix1 local MD5 verified 36
+longmix3 archived 36 files on shared, MD5 verified
+pass 0 fetch 36
+longmix3 local MD5 verified 36
+longmix5 archived 36 files on shared, MD5 verified
+pass 0 fetch 36
+longmix5 local MD5 verified 36

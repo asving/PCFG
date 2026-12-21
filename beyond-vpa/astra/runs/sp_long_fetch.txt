@@ -1,0 +1,18 @@
+splongsp0 archived 14 files on shared, MD5 verified
+pass 0 fetch 14
+splongsp0 local MD5 verified 14
+splongsp1 archived 14 files on shared, MD5 verified
+pass 0 fetch 14
+splongsp1 local MD5 verified 14
+splongsp2 archived 14 files on shared, MD5 verified
+pass 0 fetch 14
+splongsp2 local MD5 verified 14
+splongsp3 archived 14 files on shared, MD5 verified
+pass 0 fetch 14
+splongsp3 local MD5 verified 14
+splongsp4 archived 14 files on shared, MD5 verified
+pass 0 fetch 14
+splongsp4 local MD5 verified 14
+splongsp5 archived 14 files on shared, MD5 verified
+pass 0 fetch 14
+splongsp5 local MD5 verified 14

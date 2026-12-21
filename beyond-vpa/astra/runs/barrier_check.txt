@@ -1,0 +1,23 @@
+orthogonality 1 4 2
+orthogonality 2 16 4
+orthogonality 3 64 8
+orthogonality 4 256 16
+orthogonality 5 1024 32
+circuit exact sign and grammar chain checks 2
+singleton recovery 2 128 64 of 64
+singleton recovery 2 2048 64 of 64
+circuit exact sign and grammar chain checks 4
+singleton recovery 4 128 60 of 64
+singleton recovery 4 2048 64 of 64
+circuit exact sign and grammar chain checks 8
+singleton recovery 8 128 32 of 64
+singleton recovery 8 2048 64 of 64
+circuit exact sign and grammar chain checks 16
+singleton recovery 16 128 1 of 64
+singleton recovery 16 2048 64 of 64
+copy 8 fixed gap=4 vs gap=log n [0.88636, 0.0] [0.533333, 0.0]
+copy 32 fixed gap=4 vs gap=log n [0.637843, 0.0] [0.507937, 0.0]
+copy 128 fixed gap=4 vs gap=log n [0.300654, 80.18453] [0.501961, 0.0]
+copy 512 fixed gap=4 vs gap=log n [0.096532, 255.57889] [0.500489, 0.0]
+copy 2048 fixed gap=4 vs gap=log n [0.025979, 335.65612] [0.500122, 0.0]
+copy 8192 fixed gap=4 vs gap=log n [0.006621, 359.64451] [0.500031, 0.0]

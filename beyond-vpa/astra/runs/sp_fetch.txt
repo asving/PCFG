@@ -1,0 +1,18 @@
+spspans0 archived 46 files on shared, MD5 verified
+pass 0 fetch 46
+spspans0 local MD5 verified 46
+spspans1 archived 46 files on shared, MD5 verified
+pass 0 fetch 46
+spspans1 local MD5 verified 46
+spspans2 archived 46 files on shared, MD5 verified
+pass 0 fetch 46
+spspans2 local MD5 verified 46
+spspans3 archived 46 files on shared, MD5 verified
+pass 0 fetch 46
+spspans3 local MD5 verified 46
+spspans4 archived 46 files on shared, MD5 verified
+pass 0 fetch 46
+spspans4 local MD5 verified 46
+spspans5 archived 46 files on shared, MD5 verified
+pass 0 fetch 46
+spspans5 local MD5 verified 46

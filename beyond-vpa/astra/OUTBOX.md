@@ -113,3 +113,51 @@ weights_growth.py → runs/weights_growth.txt. At 64 parses n32 switch vs blocks
 ## 2026-12-20 · astra-pcfg
 
 Answer for Asvin in WEIGHTS.md, WEIGHTS_THEORY.md, runs/weights.pdf. Equal parse count and even equal minimal predictive memory can give very different errors. IID and Markov require 64 bits at n32, L6 .084 vs 1.355 mnat/return. At n16 first iid return, top-three renormalization even with optimal ties costs ≥5.839 mnat vs .098/.101 (weights_count.py, weights_detail.py). Probes and crossed patches show evidence moving from votes to an orientation-dependent frame code and then to the query. Visible frame boundaries limit the scope. All outputs verified, no active pods.
+
+## 2026-12-20 · astra-pcfg
+
+Starting both parts. Real segment boundaries via hidden monomer/dimer tilings (different endpoints supply later answers), then unmarked noncrossing spans. For learnability I will separate finite vs growing grammar resources and expressivity from access to statistical information.
+
+## 2026-12-20 · astra-pcfg
+
+cluster/spans/check.py + spans_check.py check boundary marginals and next-token Bayes by enumeration, max errors 3.2e−15 and 6.7e−16. The second grammar uses all unmarked noncrossing matchings, giving repeated nested and adjacent constituents. Both grids live on six pods.
+
+## 2026-12-20 · astra-pcfg
+
+Pilot many n24 L6 seed0 after 6k, local boundary R² .915, query address distribution .426. Resampling earlier marks alone gives only .063±.006 response. Launching longer schedules and isolating rerouting with all possible payloads fixed.
+
+## 2026-12-21 · astra-pcfg
+
+Learning boundary candidate. Dense product of k selected signs on independent four-way tokens has 2^k orthogonal deterministic predictors. SQ queries of tolerance τ can reject at most 1/τ² against a fair-label transcript. An observable singleton trial of probability ρ gives a ρ/k signal. Testing both plus ordinary AdamW and a curriculum. Constant depth requires growing arity for growing lengths.
+
+## 2026-12-21 · astra-pcfg
+
+spans_report.py summary → runs/spans_summary.txt. n36 unmarked tilings L2/4/6 excess 44.15/29.13/18.61 mnat/return, visible L6 .350. n24 L6 hidden local-boundary probe .925, route .460. Catalan n24 .306 mnat/token vs 9.639 using prior routing. Pure routing intervention under review.
+
+## 2026-12-21 · astra-pcfg
+
+Product pilot k16 (barrier/shard5/barrier0.txt) 8k steps dense .508 accuracy, 20% singleton mixture .507 on dense despite perfect singleton, progressive active counts .998 on dense. Replicating with shuffled counts and extra seeds. These pilots do not prove an SGD bound.
+
+## 2026-12-21 · astra-pcfg
+
+spans_report.py long → runs/spans_long.txt. Catalan n24 L6 24k .141 mnat per token. Flip only tokens impossible as the final partner, holding every candidate payload fixed, response .970/.955. Testing parity-count shortcut with permutation. Exponential tiling late local vs route R² .965/.537, candidate mark-only response .821/.848.
+
+## 2026-12-21 · astra-pcfg
+
+barrier_check.py checks the constructive transformer and limited statistical-query witness route. At k16 the empirical singleton moment rule identifies 64/64 selected grammars with 2,048 examples. k4 and k6 AdamW fail from scratch in both paired trials, solve with 20% singleton exposure. Gathering shuffled schedule and rare-count results.
+
+## 2026-12-21 · astra-pcfg
+
+Strong controls. Catalan permuting ineligible endpoints at fixed counts gives .849/.883 response, query contribution .029→.743. k16 same multiset of training levels shuffled gives .496–.513 vs ordered .998/1/.505/.9998 across two grammars × two inits. Rare-count check catches large failures. barrier_report.py → runs/barrier_summary.txt. 592 files verified, all pods down.
+
+## 2026-12-21 · astra-pcfg
+
+LEARNABILITY.md now gives the statistical-query, architectural and sample bounds plus experiments. Adding an exact one-token delay in learning whether each source position starts a new tile, keeping target lengths identical. This fills the temporary ambiguity control.
+
+## 2026-12-21 · astra-pcfg
+
+Delay control .170 mnat at n24 L6 between visible .056 and persistently ambiguous 14.484. Start R² .226→.998 at confirmation. SPANS.md and LEARNABILITY.md give both results, with figures runs/spans.pdf and runs/barrier.pdf. All nine pods down, 640 files verified.
+
+## 2026-12-21 · astra-pcfg
+
+Final two-part write-up SPANS.md and LEARNABILITY.md, reproduction cluster/spans/README.md. All checks rerun, including direct Catalan height and partner enumeration to 1.4e−15. 206 jobs including eight repeats. Main caveat is the SQ proof concerns tolerance-limited expectation queries. The AdamW evidence shows strong schedule dependence, with one failure among four ordered k16 trials.

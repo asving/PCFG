@@ -1,0 +1,18 @@
+sprest0 archived 32 files on shared, MD5 verified
+pass 0 fetch 32
+sprest0 local MD5 verified 32
+sprest1 archived 40 files on shared, MD5 verified
+pass 0 fetch 40
+sprest1 local MD5 verified 40
+sprest2 archived 40 files on shared, MD5 verified
+pass 0 fetch 40
+sprest2 local MD5 verified 40
+sprest3 archived 40 files on shared, MD5 verified
+pass 0 fetch 40
+sprest3 local MD5 verified 40
+sprest4 archived 40 files on shared, MD5 verified
+pass 0 fetch 40
+sprest4 local MD5 verified 40
+sprest5 archived 40 files on shared, MD5 verified
+pass 0 fetch 40
+sprest5 local MD5 verified 40

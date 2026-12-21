@@ -1,0 +1,20 @@
+Catalan 1024 42 max discrepancy 1.3322676295501878e-15
+12 two oracle 0.0 0.9999999999999998
+12 linear oracle 0.0 1.0
+12 square oracle 0.0 1.0
+12 many oracle 0.0 1.0
+12 visible oracle 0.0 0.9999999999999999
+12 catalan oracle 0.0 1.0
+24 two oracle 0.0 1.0
+24 linear oracle 0.0 0.9999999999999998
+24 square oracle 0.0 1.0
+24 many oracle 0.0 1.0000000000000002
+24 visible oracle 0.0 0.9999999999999998
+24 catalan oracle 0.0 1.0
+36 two oracle 0.0 1.0
+36 linear oracle 0.0 1.0
+36 square oracle 0.0 0.9999999999999998
+36 many oracle 0.0 1.0
+36 visible oracle 0.0 1.0
+36 catalan oracle 0.0 1.0
+delayed flags and addresses 84 max discrepancy 1.6653345369377348e-16

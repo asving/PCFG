@@ -1,4 +1,4 @@
-# STATE (astra-pcfg) | 2026-12-20
+# STATE (astra-pcfg) | 2026-12-21
 
 Read AGENTS, INBOX, the full PCFG README, deck.pdf via PDFKit, process, algorithm, model, train, validate, stack and rhm_family. Initial inbox assignment done. See TURN.md for experiment, proof and reproducible commands. Both turn grids complete. See SCALE.md for turn_scale results, with figures in runs/scale.pdf and runs/scale.png. source_context grid returned 2026-12-18.
 
@@ -273,3 +273,39 @@ delay_report.py → runs/delay_summary.txt. n24 L6 .170 mnat vs .056 visible, 14
 Read SPANS.md and LEARNABILITY.md, figures runs/spans.pdf and runs/barrier.pdf, and cluster/spans/README.md. 206 jobs including eight repeated product trials. 640 files verified, nine single GPU pods released. No commits. All reports re-executed and links checked. Updated spans_check.py to check height as well as partner weights, since adding the height output changed the oracle signature. Enumerated errors including heights 1.33e−15 and delayed flag/address 1.67e−16. Check outputs runs/spans_oracle.txt and runs/spans_check.txt.
 
 Evidence about hidden grouping travels across tokens before reaching the query. In Catalan, permuting noncandidate sites while preserving counts gives .849/.883 of pure Bayes rerouting. In many tilings the n24 L6 24k source and query distribution R² are .920 and .537. Constant-depth grammars can encode an orthogonal family with an exponential statistical-query lower bound yet linear ordinary sample complexity and a two-block sign classifier. Dense and shuffled k16 runs near chance. Staged scores .998/1/.505/.9998, with rare-count failures. This establishes restricted limits, not an unrestricted gradient lower bound. Open directions include exact neural chart mechanisms, extrapolation and training distributions with naturally occurring intermediate evidence.
+
+## 2026-12-21 · composition
+
+Read new INBOX. Theory before training in COMPOSITION.md. Relative to a fixed online router, finite nonnegative tree tensors on its single committed forest. Literal visibility gives the weighted nested-word model. Position schedules and bounded buffering are explicit additional routing assumptions. Compare fixed/variable RHM, routing alone, opener-dependent right-child permutation and one uncertain three-leaf rotation. Exact matched leaf-depth profile, tests on both all layouts and common fixed layout. Three rule seeds and two initializations. Precommitted timing question and causal tests in COMPOSITION.md.
+
+cluster/compose/check.py → runs/compose_check.txt. Verified independent inverse decoding, full-sequence likelihoods and ancestor energies over 512 examples for each of 3 grammars × 6 conditions. A test caught omission of structural probability .5 on the first possible leaf of the uncertain rotation. Fixed including counterfactual first leaf if the actual display opens. Now passes all 9,216. Four-level signal energy .014–.022. Start six single pods apco0..5 with three grammars each, two seeds, L6 width96 12k steps.
+
+## 2026-12-21 · composition base grid returned
+
+All 36 base fits complete (two distinct routing fits replicated per grammar). Pod logs compose/*/train*.txt seed 1 at 12k, plain variable .250/.265/.259 mnat per leaf. Keyed variable 20.567/6.219/11.187, keyed fixed grammar 0 still 163.495. Echo gains round to 1. Follow up with matched independent 32k schedules for all six pairs and transfer into each variable task from fixed, route or scratch with fresh data and matched schedules. Test causal address and subtree use on the original fits.
+
+compose_report.py base → runs/compose_base.txt. Base 162 files verified. .8 sustained gains median on common layout 150/400/750/1000 fixed and 300/900/1375/1500 variable, routing 150. Paired residuals over sum 0/350/550/475. Last variable all 1750. Under keyed rules only two of six variable fits reach .8 fourth gain on common layout vs four fixed. Check shape extrapolation at fixed length and depth on all 30 excluded layouts.
+
+## 2026-12-21 · address and subtree intervention
+
+compose_report.py causal → runs/compose_causal.txt. 99 files verified. On ambiguous echo positions (48%) a head gets 1 vs position-only .644. In variablekey the head selected by echo ablation is also the best by tag-flip blocking on all six fits, with gain drops .124–.859. Caution, this includes trivial sibling leaves. Resampling node 3 gives .997–1.006 of true effect in variable. At block 3 R² .953 at its close but Shapley share .037. Last leaf of uncertain rotation on both-live disagreeing examples has .251 vs 113.279 closest single tree and 5.173 static prior in 1000 × squared error. Test a crossed tag × subtree intervention at a variable-address node with a nontrivial left sibling on all 32k keyed fits.
+
+## 2026-12-21 · schedule, transfer and extrapolation
+
+compose_report.py follow unseen → runs/compose_follow.txt and runs/compose_unseen.txt. 114 more files verified. At 32k all fixedkey solve, variablekey four solve .150–.832 mnat and two grammar 0 runs still 35.9–47.2. Fixed pretraining modestly helps the plain fourth gain (1,500 vs 1,750 updates), route pretraining slows it (2,250). Novel layouts of the same length and depth break the plain model, .256 → 455.74 mnat per leaf. This changes subtree patterns and valid absolute addresses as well. Train a matched control with six possible halves on each side, all with two slots expanded, 24 observed pairings and 12 new pairings. Each local subtree and absolute address now seen.
+
+## 2026-12-21 · deeper interaction
+
+compose_report.py crossed → runs/compose_crossed.txt, 27 files verified including nine failed initial launcher logs under cross/ (missing score helper, fixed, successful outputs under crossed/). Crossed 32k variablekey tag × sibling interaction gains .748/.854/.995/.994/1.001/1.000 at the top-right parent. Echo head blocking removes >.01 only once, unlike the aggregate. Repeat on 12k and stratify by parent depth in the same model. Add a strict outside example, two adjacent run-length constraints selected by one hidden rather than revealed bit, with exact prefix inference.
+
+## 2026-12-21 · stratify and recombine
+
+compose_report.py strata recombine → runs/compose_transfer.txt. 32 files verified. At 12k, median head blocking drops .354/.193/.974 at parent depths 1/2/3 (root depth 0). At 32k .0002/.161/.892. Near-leaf parents supply ~59% of flip energy. Recombining 6 × 6 familiar halves gives perfect tag accuracy on 12 unseen pairs vs 24 seen, while plain conditional leaf KL rises .259→11.381 mnat. Full KL 294 mnat on new pairs due also to the changed structural law. Final outside test, reveal vs hide which pair of adjacent runs must have equal length, true geometric law with horizon 48.
+
+## 2026-12-21 · strict outside test
+
+compose_report.py outside audit → runs/compose_outside.txt. At 48-token horizon with unbounded geometric runs, visible selector .0337 vs hidden .0694 mnat/token, three seeds. While both hypotheses are live on b, best single stop prediction pays 23.238 in squared error ×1000, equal mix 6.192, model .0066–.0104. Hidden law lies outside even bounded-delay finite-state recoding into well-matched words by a pumping argument. 446 files verified. Releasing apco0–5, writing final synthesis.
+
+## Current status · 2026-12-21 · composition goal complete
+
+COMPOSITION.md gives the PCFG normal form, finite recoding proof and explicit router assumptions. COMPOSE_TEST.md synthesizes all tests. See runs/compose.pdf and cluster/compose/README.md. Re-executed the independent check, all reports and checksum audit with exact agreement. Checked links and compiled all ten generated job programs. 104 training jobs including repeated routing seeds (36 base + 12 long + 36 transfer + 14 recombination + 6 outside), plus interventions. 446 archived files including 9 failed initial launcher logs. All six apco workspaces confirmed gone by actl pod list, board cleared. No commits. Remaining research questions include what heads pass the upper-level interaction when the echo circuit does little, and stronger resource bounds beyond finite-state recoding. These results concern finite training regimes and a specified computational class.

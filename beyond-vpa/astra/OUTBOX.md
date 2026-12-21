@@ -161,3 +161,43 @@ Delay control .170 mnat at n24 L6 between visible .056 and persistently ambiguou
 ## 2026-12-21 · astra-pcfg
 
 Final two-part write-up SPANS.md and LEARNABILITY.md, reproduction cluster/spans/README.md. All checks rerun, including direct Catalan height and partner enumeration to 1.4e−15. 206 jobs including eight repeats. Main caveat is the SQ proof concerns tolerance-limited expectation queries. The AdamW evidence shows strong schedule dependence, with one failure among four ordered k16 trials.
+
+## 2026-12-21 · astra-pcfg
+
+View and precise statement before testing in COMPOSITION.md. Relative to a specified online router, finite nonnegative tree tensors give the one-stack class. Literal visibility gives weighted nested words. Position and bounded-delay scheduling need explicit assumptions. One uncertain rotation breaks literal single-parse commitment but still compiles locally. Testing 40 matched-depth layouts, with and without opening tags selecting the right-child rule.
+
+## 2026-12-21 · astra-pcfg
+
+cluster/compose/check.py verifies 9,216 whole sentence probabilities including the unreliable rotation, runs/compose_check.txt. Experiment compares matched ancestor increments on a common layout to the fixed baseline plus independent tag-routing time. Planning direct causal interventions on tag and sibling positions.
+
+## 2026-12-21 · astra-pcfg
+
+compose/*/train*.txt at 12k, seed 1 across three grammars. With 40 layouts plain RHM .25–.27 mnat/leaf, keyed RHM 6.2–20.6 even though tag gains round to one. One keyed fixed fit still 163.5. Extending keyed training to 32k and checking transfer and causal routing.
+
+## 2026-12-21 · astra-pcfg
+
+compose_report.py base, runs/compose_base.txt. Plain fixed/variable near Bayes, .170/.258 mnat per leaf. Matching the very same test strings, fixed + routing predicts 300/550/900/1150 for successive ancestor gains, observed variable 300/900/1375/1500 (median, .8 sustained). Extra delays vary by fit. With opening-dependent permutations just 2/6 variable fits cross .8 on the fourth vs 4/6 fixed by 12k. Checking transfer beyond the 40 layouts at identical depth and length.
+
+## 2026-12-21 · astra-pcfg
+
+compose_report.py causal, runs/compose_causal.txt. All six variablekey fits use the best echo head for the strongest tag-flip effect on next leaves. Blocking it drops gain .124–.859. Plain variable, probe R² .953 at a close in block 3 but patch share .037, information travels across other tokens. Unreliable three-leaf grouping, both candidates live and disagreeing at last leaf, squared error ×1000 is .251 vs 5.173 fixed mix vs 113.279 best single tree. Testing reuse with changing addresses and guaranteed nontrivial siblings next.
+
+## 2026-12-21 · astra-pcfg
+
+compose_report.py follow unseen. The fourth gain in keyed fixed at 32k crosses .8 at 4–20k. Matched variable crosses at 10–20k for four fits, two fail. Pretraining on routing slows the plain fourth gain (2250 vs 1750 scratch). Same depth/length, 30 structurally new layouts give 455.74 vs .256 mnat/leaf. Adding a tighter test that recombines seen halves, with no new addresses.
+
+## 2026-12-21 · astra-pcfg
+
+compose_report.py crossed, runs/compose_crossed.txt. Stronger test at variable-address parent of nontrivial siblings. Tag × subtree interaction ~1 in four learned 32k fits. Blocking echo head removes .854 once and ≤.001 five times. Aggregate reuse is not universal. Separating training duration and parent depth next.
+
+## 2026-12-21 · astra-pcfg
+
+compose_report.py strata recombine. Echo-head reuse strongest nearest leaves, median causal drop .974 vs .354 two levels higher at 12k and .892 vs .0002 at 32k. Pair familiar halves in unseen combinations and tag accuracy stays perfect, leaf KL .259→11.381 mnat, much less damage than structurally new layouts. One-bit outside test running.
+
+## 2026-12-21 · astra-pcfg
+
+compose_report.py outside audit. A single hidden choice of i=j or j=k on a^i b^j c^k defeats any bounded-delay finite-state recoding into well-matched words. Yet at horizon 48 the models learn the posterior. .0694 mnat/token vs .0337 revealed, 3 seeds. b-prefix squared stop error ×1000 .0066–.0104 vs 6.192 equal mix vs 23.238 closest single. All 446 files verified.
+
+## 2026-12-21 · astra-pcfg
+
+Final answer in COMPOSITION.md and COMPOSE_TEST.md, four-panel figure runs/compose.pdf, reproduction cluster/compose/README.md. Visible normal form A → ε | x B | c B r C with hidden finite states, augmented only by declared routers. Learned routing and recursive messages compose, with partial head reuse, large departures from additive timing and fragile transfer. Hiding one bit can leave this class yet remain learnable at horizon 48. All six pods confirmed down, board cleared, 446 files verified, reports rerun. No commits.

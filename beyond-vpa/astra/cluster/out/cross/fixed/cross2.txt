@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "<string>", line 365, in <module>
+  File "/opt/conda/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 120, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 361, in experiment
+NameError: name 'score' is not defined
